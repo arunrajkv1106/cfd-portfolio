@@ -131,15 +131,21 @@ did not corrupt the solution (Cp is smooth to the TE).
 - Achieved via inflation layers (first cell 2 × 10⁻⁵ m); see §4 for the
   near-wall strategy and the y⁺ plot.
 
-### 6.3 Mesh independence — ⬜ pending
-- Plan: 3–4 meshes (coarse → fine), first-cell height held fixed (y⁺ ≈ 1),
-  overall density varied; plot Cl/Cd vs cell count and confirm a plateau.
+### 6.3 Mesh independence — 🟡 in progress
+- Plan: 3 meshes (coarse → fine), refined uniformly by factor 1.5 (streamwise
+  count × 1.5, bulk size ÷ 1.5); first-cell height held fixed at 2×10⁻⁵
+  (y⁺ ≈ 1) so only grid density varies.
 
-| Mesh | Cells | Cl | Cd |
-|---|---|---|---|
-| Coarse (baseline) | 14,375 | 0.0062 | 0.0118 |
-| Medium | — | — | — |
-| Fine | — | — | — |
+| Mesh | Cells | Cl | Cd | ΔCd vs previous |
+|---|---|---|---|---|
+| Coarse (baseline) | 14,375 | 0.0062 | 0.01183 | — |
+| Medium | 25,316 | 0.0022 | 0.01145 | −3.2% |
+| Fine | — | — | — | — |
+
+- Cd is converging monotonically (decreasing with refinement); Cl trends toward
+  0 as the mesh becomes less asymmetric (expected for a symmetric airfoil at 0°).
+- Richardson estimate (2-mesh, p = 2): mesh-converged **Cd∞ ≈ 0.0109** —
+  medium sits ~4.6% above it. Fine mesh pending to confirm and compute GCI.
 
 **Selected mesh:** to be set after the study — the baseline if Cd is already
 grid-independent, otherwise the refined mesh. This is the mesh used for all
