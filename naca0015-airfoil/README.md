@@ -91,21 +91,6 @@ did not corrupt the solution (Cp is smooth to the TE).
 
 *Fig: Wall y⁺ along the chord — below 1 everywhere (≈0.88 at LE, ≈0.14 at TE). Wall-resolved.*
 
-### Baseline result (α = 0°)
-- U = 17 m/s, Re ≈ 1.16 × 10⁶, k-ω SST, second-order upwind. Converged.
-- **C_d = 0.0118** (pressure 0.0041 + viscous 0.0077 — friction-dominated).
-- **C_l = 0.0062** (ideal 0 by symmetry; small residual from the unstructured
-  outer mesh not being perfectly mirror-symmetric).
-- Cp smooth and physical: stagnation Cp ≈ 1 at LE, suction peak ≈ −0.55 at
-  x/c ≈ 0.13, clean recovery to TE.
-
-<img width="521" height="300" alt="naca0015_cp" src="https://github.com/user-attachments/assets/5e0a0d3b-500a-4a34-a08d-fe5d35682eff" />
-
-*Fig: Surface Cp at α = 0° — smooth, no trailing-edge artefact.*
-
-### Next
-- Mesh independence · AoA sweep (0–16°) · validation (Sheldahl / XFOIL)
-
 ## 5. Solver Setup
 
 | Setting | Choice | Rationale |
@@ -120,9 +105,14 @@ did not corrupt the solution (Cp is smooth to the TE).
 ## 6. Verification ("are we solving the equations right?")
 
 ### 6.1 Iterative convergence — ✅ PASSED
-- Cl and Cd monitored vs iteration; both flat (converged).
-- Residuals steadily decreasing (continuity ~10⁻⁵, momentum/turbulence lower).
-- **Cd = 0.0118**, **Cl = 0.0062** (≈ 0, as expected for a symmetric airfoil at 0°).
+Reported for the **selected (fine) mesh**; all three meshes converged the same way.
+- Cl and Cd monitors flat (converged).
+- Residuals: momentum/turbulence fall steadily; continuity plateaus at ~10⁻³
+  with a small oscillation — the finer mesh resolves a slight trailing-edge wake
+  unsteadiness that a steady solver can't fully damp. With the force monitors
+  flat, this is converged for engineering purposes (residual magnitude is not
+  the convergence criterion; the force monitors are).
+- **Cd = 0.01159**, **Cl = −0.0004** (≈ 0, as expected for a symmetric airfoil at 0°).
 
 *(figure: convergence history — screenshot to add)*
 
@@ -166,11 +156,14 @@ Independent of external data, from first principles:
 - Cp = +1 at the leading-edge stagnation point.
 - Cp ≤ 1 everywhere.
 - Suction peak near the leading edge, pressure recovery toward the trailing edge.
-- Upper and lower Cp nearly identical at 0° → Cl ≈ 0 (a small residual, ~0.006,
-  remains from the unstructured outer mesh not being perfectly mirror-symmetric).
+- Upper and lower Cp nearly identical at 0° → Cl ≈ 0 (−0.0004 on the fine mesh;
+  the residual shrank with refinement as the mesh became more symmetric:
+  0.0062 → 0.0022 → −0.0004).
 - Lift dominated by pressure; viscous contribution negligible.
 
-*(figure: Cp vs x/c — `figures/cp.png`)*
+<img width="521" height="300" alt="naca0015_cp" src="https://github.com/user-attachments/assets/5e0a0d3b-500a-4a34-a08d-fe5d35682eff" />
+
+*Fig: Surface Cp at α = 0° — stagnation Cp ≈ 1 at LE, suction peak ≈ −0.55 at x/c ≈ 0.13, smooth recovery to TE, no trailing-edge artefact.*
 
 ## 8. Validation ("are we solving the right equations?") — ⬜ pending
 
