@@ -145,10 +145,11 @@ increased, so the convergence ratio R = (f₃−f₂)/(f₂−f₁) = −0.37: n
 - **Cl → 0 monotonically** (0.0062 → 0.0022 → −0.0004) — the finer mesh is more
   symmetric, as expected for a symmetric airfoil at 0°.
 
-**Selected mesh: Fine (42,644 cells).** The ~1.5% mesh uncertainty is far below
-the modeling error (≈ 27% vs experiment ;a literature estimate), so the mesh is independent to the
-level that matters; further refinement would not improve the answer. Fine is
-used for all results in §9.
+**Selected mesh: Fine (42,644 cells).** The ~1.5% mesh uncertainty is small and
+is expected to be far below the modeling error (fully-turbulent model, no
+transition — quantified in §8). So the mesh is independent to the level that
+matters; further refinement would not improve the answer. Fine is used for all
+results in §9.
 
 ## 7. Physical Sanity Checks — ✅ PASSED
 
@@ -167,9 +168,25 @@ Independent of external data, from first principles:
 
 ## 8. Validation ("are we solving the right equations?") — ⬜ pending
 
+**Transition must be matched.** The CFD is run *fully turbulent* (no transition
+model), so it must be compared against *tripped / fully-turbulent* reference
+data — not free-transition data, which would overstate the error (free
+transition gives a lower Cd due to the laminar run near the LE).
+
+Plan:
 - Angle-of-attack sweep (0–16°) → Cl–α curve and drag polar.
-- Benchmark against **Sheldahl & Klimas (SAND80-2114)** and/or **XFOIL** at matching Re.
+- **Primary benchmark: XFOIL at Re = 1.16×10⁶**, run in two modes — free
+  transition (Ncrit ≈ 9) and forced/LE-tripped (≈ fully turbulent). Compare the
+  CFD to the *forced-transition* case (like-for-like). XFOIL is a panel +
+  integral-boundary-layer method, not wind-tunnel data — labelled as such.
+- **Experimental context:** Sheldahl & Klimas (SAND80-2114) and Jacobs/NACA
+  4-digit tunnel data. Caveat: Sheldahl's NACA 0015 *measurements* only reach
+  Re ≈ 0.68×10⁶; values at this Re are from their synthesizer code, and the
+  classic NACA tunnel data are free-transition — so neither is a direct
+  matched-condition experimental point at Re = 1.16×10⁶.
 - Compare: lift-curve slope, Cl_max, stall angle, Cd, Cp distribution.
+- Note: RANS accuracy degrades near stall (separation) — the high-α end of the
+  sweep needs its own verification and is reported with lower confidence.
 
 ## 9. Results (summary so far)
 
@@ -178,10 +195,11 @@ Mesh-independent values on the fine mesh (α = 0°):
 | Quantity | Value (α = 0°) | Status |
 |---|---|---|
 | Cl | ≈ 0 (−0.0004) | ✅ consistent with symmetry |
-| Cd | **0.0116 ± 1.5%** (mesh) | 🟡 ~27% above experiment — fully-turbulent model + compact domain (validation pending) |
+| Cd | **0.0116 ± 1.5%** (mesh) | 🟡 expected to over-predict (fully-turbulent, no transition); validation pending — see §8 |
 
-- Mesh uncertainty (±1.5%) ≪ modeling error (~27%) → further mesh refinement
-  would not improve accuracy; the model is now the limiting error.
+- Mesh uncertainty (±1.5%) is small; the dominant error is expected to be
+  *modeling* (fully-turbulent, no transition), to be quantified in §8 against
+  transition-matched XFOIL. Further mesh refinement would not improve accuracy.
 
 ## 10. Key Learnings
 
