@@ -156,7 +156,7 @@ increased, so the convergence ratio R = (f₃−f₂)/(f₂−f₁) = −0.37: n
   symmetric, as expected for a symmetric airfoil at 0°.
 
 **Selected mesh: Fine (42,644 cells).** The ~1.5% mesh uncertainty is far below
-the modeling error (≈ 27% vs experiment), so the mesh is independent to the
+the modeling error (≈ 27% vs experiment ;a literature estimate), so the mesh is independent to the
 level that matters; further refinement would not improve the answer. Fine is
 used for all results in §9.
 
