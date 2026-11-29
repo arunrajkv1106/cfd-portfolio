@@ -131,25 +131,34 @@ did not corrupt the solution (Cp is smooth to the TE).
 - Achieved via inflation layers (first cell 2 × 10⁻⁵ m); see §4 for the
   near-wall strategy and the y⁺ plot.
 
-### 6.3 Mesh independence — 🟡 in progress
-- Plan: 3 meshes (coarse → fine), refined uniformly by factor 1.5 (streamwise
-  count × 1.5, bulk size ÷ 1.5); first-cell height held fixed at 2×10⁻⁵
-  (y⁺ ≈ 1) so only grid density varies.
+### 6.3 Mesh independence — ✅ done
+- 3 meshes, refined uniformly by factor 1.5 (streamwise count × 1.5, bulk size
+  ÷ 1.5); first-cell height held fixed at 2×10⁻⁵ (y⁺ ≈ 1) so only grid density
+  varies. y⁺ < 1 confirmed on all three.
 
 | Mesh | Cells | Cl | Cd | ΔCd vs previous |
 |---|---|---|---|---|
 | Coarse (baseline) | 14,375 | 0.0062 | 0.01183 | — |
 | Medium | 25,316 | 0.0022 | 0.01145 | −3.2% |
-| Fine | — | — | — | — |
+| Fine | 42,644 | −0.0004 | 0.01159 | +1.2% |
 
-- Cd is converging monotonically (decreasing with refinement); Cl trends toward
-  0 as the mesh becomes less asymmetric (expected for a symmetric airfoil at 0°).
-- Richardson estimate (2-mesh, p = 2): mesh-converged **Cd∞ ≈ 0.0109** —
-  medium sits ~4.6% above it. Fine mesh pending to confirm and compute GCI.
+**Convergence behaviour — oscillatory (not monotonic).** Cd decreased then
+increased, so the convergence ratio R = (f₃−f₂)/(f₂−f₁) = −0.37: negative
+(oscillatory) but |R| < 1 (converging — the oscillation is shrinking).
 
-**Selected mesh:** to be set after the study — the baseline if Cd is already
-grid-independent, otherwise the refined mesh. This is the mesh used for all
-results in §9.
+- Because R < 0, a clean observed order *p* and formal GCI cannot be computed
+  (ln of a negative ratio). Instead, mesh uncertainty is taken from the
+  oscillation band: **Cd ≈ 0.0116 ± ~1.5%.**
+- Likely cause of the oscillation: the sharp-TE singularity plus a shifting
+  tri/quad fraction between meshes (16.6% → 19.4%), so refinement is not
+  perfectly uniform.
+- **Cl → 0 monotonically** (0.0062 → 0.0022 → −0.0004) — the finer mesh is more
+  symmetric, as expected for a symmetric airfoil at 0°.
+
+**Selected mesh: Fine (42,644 cells).** The ~1.5% mesh uncertainty is far below
+the modeling error (≈ 27% vs experiment), so the mesh is independent to the
+level that matters; further refinement would not improve the answer. Fine is
+used for all results in §9.
 
 ## 7. Physical Sanity Checks — ✅ PASSED
 
@@ -171,10 +180,15 @@ Independent of external data, from first principles:
 
 ## 9. Results (summary so far)
 
+Mesh-independent values on the fine mesh (α = 0°):
+
 | Quantity | Value (α = 0°) | Status |
 |---|---|---|
-| Cl | 0.0062 (≈ 0) | ✅ consistent with symmetry (small mesh-asymmetry residual) |
-| Cd | 0.0118 | 🟡 slightly high — fully-turbulent model + compact domain |
+| Cl | ≈ 0 (−0.0004) | ✅ consistent with symmetry |
+| Cd | **0.0116 ± 1.5%** (mesh) | 🟡 ~27% above experiment — fully-turbulent model + compact domain (validation pending) |
+
+- Mesh uncertainty (±1.5%) ≪ modeling error (~27%) → further mesh refinement
+  would not improve accuracy; the model is now the limiting error.
 
 ## 10. Key Learnings
 
