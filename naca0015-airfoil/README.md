@@ -4,7 +4,7 @@
 A 2D RANS study of the NACA 0015 airfoil in ANSYS Fluent — from geometry and
 meshing through verification to validation against published experimental data.
 
-**Status:** 🟡 In progress — α = 0° verified & validated (Cd within ~8% of experiment); AoA sweep next.
+**Status:** 🟡 In progress — α = 0° verified & validated on both the compact and the enlarged domain; AoA sweep underway on the enlarged domain.
 
 ---
 
@@ -215,8 +215,51 @@ the induced flow has decayed before reaching the boundaries.
 - **Near-wall mesh is unchanged** (same first cell, inflation, surface and
   near-field resolution) → the grid-independence result (§6.3) carries over; only
   far-field bulk cells are added, coarsening outward via the growth rate.
-- **Domain independence** is then verified by comparing 0° on the compact vs the
-  enlarged domain.
+- **Domain independence** is verified by comparing 0° on the compact vs the
+  enlarged domain (result below).
+
+**Enlarged mesh — as built.** Domain extended to x ∈ [−12, 20], y ∈ [−12, 12]
+(≈ 12 chords upstream/above/below, 20 downstream). Two meshing lessons applied:
+
+- **Conformal connection (shared topology).** The six blocks are separate bodies.
+  By default Fluent treats the shared block boundaries as *non-conformal mesh
+  interfaces* — they cut through the near-field flow and leave mismatch slivers
+  (`wall-12`, `wall-13`) that behave like internal walls. Enabling **shared
+  topology** on the part fuses the coincident edges into one conformal mesh: a
+  single fluid zone, no interface artefacts.
+- **Graded radial sizing.** On a *free* (not mapped) mesh the bulk is graded by a
+  size field, not by an edge bias on a mapped block. The radial spokes carry a
+  biased edge sizing derived as a geometric series: fix the growth ratio r = 1.2
+  (same smoothness criterion as the inflation and global growth) and the first
+  bulk cell h₁ ≈ 0.015 m (the fine-mesh near-field size), then solve
+  N = ln[1 + (L/h₁)(r−1)] / ln r ≈ **31 divisions** over the ~17–22 m spokes,
+  **bias factor ≈ 235**, fine end inward. Inflation still owns the wall (first
+  cell 2 × 10⁻⁵ m — **y⁺ re-confirmed 0.3–0.9, peak < 1**); the bias owns the
+  bulk, fine near the airfoil → coarse far-field. Mesh quality: OQ avg ≈ 0.92,
+  min ≈ 0.003 (the TE sliver, unchanged).
+
+**Domain-independence result (α = 0°).**
+
+| Domain | Cd | Cl |
+|---|---|---|
+| Compact (~2 chords) | 0.0116 | ≈ 0 |
+| Enlarged (~12–20 chords) | **0.0087** | ≈ 0 (−0.003) |
+
+The ~25% drop is **blockage removal** — the compact domain squeezed the flow and
+inflated Cd. At 0° an airfoil's drag is **friction-dominated** (attached,
+symmetric flow → almost no form drag), and the turbulent flat-plate estimate is
+2·Cf ≈ 2·(0.074 / Re⁰·²) ≈ 0.0089. The enlarged-domain Cd sits right on that
+friction floor, so it is the physically correct value; the compact 0.0116 was
+blockage-inflated.
+
+**Honest validation note.** Against NACA TR 586 (≈ 0.0107), the *enlarged* Cd is
+~19% low, whereas the *compact* Cd was +8%. The compact domain agreed **better**
+with experiment — but only because **two errors partly cancelled**: blockage
+inflation offset the clean fully-turbulent model's under-prediction of form drag
+(and the experiment's own surface-roughness drag). Closer agreement from the
+smaller domain is a warning sign, not a success — "better agreement ≠ better
+physics." The small residual Cl (−0.003, expected 0) is a minor asymmetry from
+the mesh and does not affect the Cl–α *slope*.
 
 ### 8.3 Still pending
 - Angle-of-attack sweep (0–16°) on the enlarged domain → Cl–α curve and drag polar.
@@ -226,16 +269,21 @@ the induced flow has decayed before reaching the boundaries.
 
 ## 9. Results (summary so far)
 
-Mesh-independent values on the fine mesh (α = 0°):
+Values at α = 0° on the two domains:
 
-| Quantity | Value (α = 0°) | Status |
-|---|---|---|
-| Cl | ≈ 0 (−0.0004) | ✅ consistent with symmetry |
-| Cd | **0.0116 ± 1.5%** (mesh) | ✅ ~8% above NACA TR 586 (Re 1.27×10⁶, turbulent) — good RANS agreement (see §8) |
+| Quantity | Compact (~2 c) | Enlarged (~12–20 c) | Note |
+|---|---|---|---|
+| Cl | ≈ 0 (−0.0004) | ≈ 0 (−0.003) | ✅ consistent with symmetry |
+| Cd | 0.0116 ± 1.5% | **0.0087** | enlarged is blockage-free; see §8.2 |
+| y⁺ | < 1 | < 1 (0.3–0.9) | ✅ wall-resolved both cases |
 
-- Validated at α = 0°: Cd = 0.0116 vs experiment ≈ 0.0107 → **~8% high**,
-  consistent with the fully-turbulent model + compact domain. Mesh uncertainty
-  (±1.5%) is smaller than the modeling error (~8%). AoA sweep pending.
+- The **enlarged-domain Cd (0.0087)** is the physically correct 0° value: it sits
+  on the turbulent friction floor (2·Cf ≈ 0.0089), with the compact-domain 0.0116
+  inflated by blockage. Versus NACA TR 586 (≈ 0.0107) the enlarged value is ~19%
+  low — the clean fully-turbulent model under-predicts form drag; the compact
+  value's apparent +8% agreement was error cancellation, not better physics (§8.2).
+- The **enlarged domain is used for the AoA sweep** (lifting cases need it — §8.2).
+  Sweep in progress.
 
 ## 10. Key Learnings
 
