@@ -190,8 +190,36 @@ negligible.
 as Affected by Variations of the Reynolds Number*, NACA Report 586, Fig 4
 (NACA 0015), test Re = 1,270,000.
 
-### 8.2 Still pending
-- Angle-of-attack sweep (0–16°) → Cl–α curve and drag polar.
+### 8.2 Domain extension for the angle-of-attack study
+
+**Finding:** the compact domain (~2 chords to the far-field) used for the 0°
+verification and validation is adequate for a *non-lifting* case but **inadequate
+once the airfoil lifts.** The first AoA attempt (2°) gave a non-physical result:
+
+- Cl ≈ 0 (expected ≈ 0.22 from dCl/dα ≈ 0.11/deg),
+- form (pressure) drag jumped ~6×,
+- the velocity field showed a non-physical shear layer pinned to the top/bottom
+  far-field boundaries, and the solver spiked (continuity → ~10) with outlet
+  backflow.
+
+**Cause (physics):** a lifting airfoil's induced velocity comes from its
+circulation (a bound vortex), which decays only as **1/r** — slowly. So the
+downwash is still significant at a *close* far-field boundary. At 0° there is no
+lift (no circulation) and the thickness-only disturbance decays as 1/r², so the
+compact domain was fine. With lift, forcing the freestream velocity on the close
+top/bottom boundaries (velocity-inlet) **over-constrains** the flow and suppresses
+the circulation → the lift collapses.
+
+**Resolution:** the domain is enlarged to **~15–20 chords** for the AoA sweep so
+the induced flow has decayed before reaching the boundaries.
+- **Near-wall mesh is unchanged** (same first cell, inflation, surface and
+  near-field resolution) → the grid-independence result (§6.3) carries over; only
+  far-field bulk cells are added, coarsening outward via the growth rate.
+- **Domain independence** is then verified by comparing 0° on the compact vs the
+  enlarged domain.
+
+### 8.3 Still pending
+- Angle-of-attack sweep (0–16°) on the enlarged domain → Cl–α curve and drag polar.
 - Optional cross-check: XFOIL at Re 1.16×10⁶ (free + forced transition).
 - RANS accuracy degrades near stall (separation) — the high-α end of the sweep
   needs its own verification and is reported with lower confidence.
