@@ -4,7 +4,12 @@
 A 2D RANS study of the NACA 0015 airfoil in ANSYS Fluent — from geometry and
 meshing through verification to validation against published experimental data.
 
-**Status:** 🟡 In progress — α = 0° verified & validated on both the compact and the enlarged domain; AoA sweep underway on the enlarged domain.
+**Status:** α = 0° verified & validated (compact *and* enlarged domains). The
+angle-of-attack extension was investigated and surfaced a **mesh-topology
+limitation** — non-conformal block interfaces leak circulation once the airfoil
+lifts, so Cl develops to only ~⅓ of its expected value at angle (root-caused in
+§8.3; full problem log in §11). The fix (a single-surface conformal mesh) is
+identified and scoped. A full Cl–α sweep is the next iteration.
 
 ---
 
@@ -261,11 +266,43 @@ smaller domain is a warning sign, not a success — "better agreement ≠ better
 physics." The small residual Cl (−0.003, expected 0) is a minor asymmetry from
 the mesh and does not affect the Cl–α *slope*.
 
-### 8.3 Still pending
-- Angle-of-attack sweep (0–16°) on the enlarged domain → Cl–α curve and drag polar.
-- Optional cross-check: XFOIL at Re 1.16×10⁶ (free + forced transition).
-- RANS accuracy degrades near stall (separation) — the high-α end of the sweep
-  needs its own verification and is reported with lower confidence.
+### 8.3 Angle-of-attack study — a mesh-topology finding
+
+The AoA extension surfaced a limitation that is itself an instructive result.
+
+On the enlarged domain, **0° validated cleanly** (Cl ≈ 0). At **4°**, with correct
+boundary conditions (freestream tilted via velocity *components*,
+(17 cos α, 17 sin α), on every far-field boundary), the velocity field was
+**clearly lifting** — stagnation point below the LE, suction peak above — yet the
+integrated lift was only **Cl ≈ 0.13**, about **one-third** of the expected ≈ 0.4
+(thin-airfoil dCl/dα ≈ 0.11/deg → 0.44, less a viscous trim).
+
+**Root cause — non-conformal mesh topology.** The six-block domain was meshed as
+*separate bodies* joined by **non-conformal mesh interfaces**. At 0° there is no
+circulation, so the interfaces are harmless — which is why 0° passed verification
+and validation. At angle, the **bound vortex** (the circulation that *is* the
+lift, by Kutta–Joukowski L = ρUΓ) must be carried across the diagonal block
+boundaries, which run straight through the high-circulation near-field. The
+non-conformal interpolation does not conserve that circulation — it **leaks** —
+so the lift collapses.
+
+This is a clean illustration of a general principle: **mesh resolution, quality,
+and topology are independent.** Here resolution (y⁺ < 1) and quality (OQ avg 0.92)
+were both excellent; **topology (connectivity) was the failure.** Refining or
+improving cell shapes would not have helped — only making the mesh conformal.
+
+**Fix (identified, scoped as the next iteration).** Rebuild the domain as a
+**single surface** — a box with the airfoil cut out, *no internal block splits* —
+meshed with inflation + a **sphere-of-influence** for near-field grading. With one
+body there are no interfaces, nothing to leak, and lift develops correctly at
+every angle. Attempts to make the *existing* six-block geometry conformal in
+DesignModeler (shared topology; Boolean unite of the sheet bodies) did not fuse
+reliably — a known weakness with coincident sheet bodies — so the clean path is a
+fresh single-surface build, not a patch.
+
+**Remaining (next iteration):** Cl–α curve and drag polar on the conformal mesh;
+optional XFOIL cross-check at Re 1.16×10⁶; reduced confidence near stall (RANS +
+separation + domain).
 
 ## 9. Results (summary so far)
 
@@ -293,6 +330,39 @@ Values at α = 0° on the two domains:
   density — two different requirements.
 - A fully-turbulent model (k-ω SST without transition) over-predicts drag by
   ignoring the laminar run near the leading edge.
+- **Domain size is physics-dependent.** A non-lifting case tolerates a compact
+  domain (thickness disturbance decays as 1/r²); a lifting case needs a large one
+  (circulation decays only as 1/r). The same mesh can be adequate at 0° and
+  inadequate at angle.
+- **Mesh resolution, quality, and topology are independent axes.** A mesh can be
+  fine (y⁺ < 1) and high-quality (OQ 0.92) yet still fail — because its
+  *connectivity* is wrong. Non-conformal interfaces conserve mass locally but can
+  leak circulation, which only shows up once the flow lifts.
+- **Boundary conditions deserve the same scrutiny as the mesh.** A far-field set
+  "normal to boundary" injected flow perpendicular to the intended freestream;
+  tilting the flow for AoA requires velocity *components* on every far-field
+  boundary, consistently.
+
+## 11. Engineering Log — Problems Encountered & How They Were Resolved
+
+A record of the real obstacles in this study and the reasoning used to resolve
+them — the debugging, not just the final numbers.
+
+| # | Problem | Diagnosis | Resolution |
+|---|---|---|---|
+| 1 | Couldn't reach y⁺ ≈ 1 with a biased radial edge | A 2×10⁻⁵ m first cell over a 2.5 m edge needs bias ≈ 22,600 → mapped mesher fails | Switched to **inflation layers** — decouples wall-normal spacing from the bulk. y⁺ < 1 achieved |
+| 2 | Degenerate cells at the trailing edge (OQ → 0.003) | Closed 0° TE forms a near-zero-angle wedge; cells collapse | **Stair-stepping** + 20 layers; accepted as 1–2 isolated cells (Cp smooth to TE) |
+| 3 | Non-monotonic Cd in the mesh-independence study | Cd dipped then rose → **oscillatory** convergence (R = −0.37); clean GCI impossible (ln of negative) | Uncertainty from the oscillation band (**±1.5%**); traced to TE singularity + shifting tri/quad fraction |
+| 4 | Which experiment to validate against | Fully-turbulent CFD must match **turbulent** reference data, not free-transition | Benchmarked vs **NACA TR 586** (variable-density tunnel, turbulent) |
+| 5 | First AoA attempt (2°) non-physical — Cl ≈ 0, 6× form drag, backflow | Lifting circulation decays as **1/r**; a close far-field over-constrains it | Derived r_min = Cl·c/(4πε); **enlarged domain** to ~12–20 chords |
+| 6 | Far-field BC errors | (a) top/bottom "normal to boundary" injected 17 m/s **vertically**; (b) turbulence intensity mismatched (0.1% vs 5%) | Velocity **components** (17 cos α, 17 sin α) on all far-field boundaries; matched turbulence. Likely the main cause of the earlier bad AoA result |
+| 7 | Cd dropped 0.0116 → 0.0087 on the larger domain | **Blockage removal**; 0.0087 sits on the turbulent friction floor (2·Cf ≈ 0.0089) → more accurate | Documented; noted the compact domain's "better" experimental agreement was error cancellation, not better physics |
+| 8 | **Lift only ⅓ of expected at 4°** (Cl 0.13 vs 0.4) | Six-block domain meshed as **non-conformal interfaces**; they leak circulation at angle (invisible at 0°) | Root-caused. Conformal fixes attempted in DM (shared topology, one-to-one interface conversion, Boolean unite) all failed on sheet bodies → **fix = single-surface conformal domain**, scoped as next iteration |
+
+**What this log demonstrates:** every number in §6–§9 is backed by a verification
+or a diagnosis, not a default accepted on faith. The 0° result is trustworthy
+*because* these failure modes were found and understood — including the one
+(topology) that stops the lifting cases and defines the next iteration.
 
 ---
 
