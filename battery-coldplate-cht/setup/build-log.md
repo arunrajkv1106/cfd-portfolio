@@ -21,11 +21,11 @@ Sketched 118 × 63 on the battery's large face, extruded **7 mm** with **Add Fro
 - **Design decision (Option B):** translated all 5 channels **1 mm into the plate** so a 1 mm aluminium wall separates water from the cell — a true cold plate (coolant never touches the cell), matching the reference. (Option A, direct contact, was rejected.)
 - **Boolean Subtract** from the plate with **Preserve Tool Bodies = Yes** → plate gains 5 tunnels; the 5 water bodies survive. Full-length channels, so their end faces become inlet/outlet.
 
-### Step 7 — Fluid tag (in progress)
-Tag the 5 channel bodies **Fluid/Solid = Fluid**; battery and plate stay Solid.
+### Step 7 — Fluid tag
+Tagged the 5 channel bodies **Fluid**; battery and plate stay Solid. Fluent solves flow+energy only in Fluid zones.
 
-### Step 8 — Form New Part (pending)
-Select all bodies → Form New Part → shares nodes so heat crosses the cell–plate–water interfaces (conformal mesh).
+### Step 8 — Form New Part
+All 7 bodies → Form New Part → **1 Part, 7 Bodies**. Touching faces share nodes so heat crosses cell–plate–water interfaces (conformal mesh).
 
-### Step 9 — Named Selections (pending)
-Name faces: `inlet`, `outlet`, `walls_cooled`; bodies: `battery`, `plate`, `fluid` → carry into Fluent as zones.
+### Step 9 — Named Selections
+Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applied later in Fluent (external faces auto-become wall zones). **Geometry complete.**
