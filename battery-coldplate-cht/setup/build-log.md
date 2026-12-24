@@ -29,3 +29,12 @@ All 7 bodies → Form New Part → **1 Part, 7 Bodies**. Touching faces share no
 
 ### Step 9 — Named Selections
 Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applied later in Fluent (external faces auto-become wall zones). **Geometry complete.**
+
+## Mesh (Ansys Meshing)
+
+- **Method:** MultiZone (Hexa) on all 7 bodies → structured hex. (Tip: select bodies first, then Insert → Method, or the Method dropdown stays hidden.)
+- **Sizing:** Element Size = 1 mm. Default (~13 mm) collapsed the 1 mm walls into zero-quality slivers; matching the cell size to the smallest feature fixed quality (min orthogonal quality 0 → 0.76).
+- **1 mm aluminium wall = 1 cell, deliberately:** k = 202 → negligible ΔT across it (gentle gradient). The steep gradient is in the water, so resolution goes there, not the metal.
+- **Inflation:** Program Controlled, 5 layers, growth 1.2, on all fluid walls. Captures the thermal boundary layer (Pr = 7, δ_t/δ ≈ 0.52). High-k aluminium → near-isothermal plate → all four channel walls heat the water → inflate all.
+- **Final mesh:** 187,384 all-hex cells, orthogonal quality min 0.707 / avg 0.94. Within the Ansys Student ~512 k cap. **Mesh complete.**
+- Boundary-layer check: D_h = 5 mm, u ≈ 0.8 mm/s, Re ≈ 4, L_h ≈ 1 mm (velocity developed), Pr ≈ 7, L_t ≈ 7 mm.
