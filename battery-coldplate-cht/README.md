@@ -1,0 +1,104 @@
+# Battery Cold-Plate Conjugate Heat Transfer (CHT)
+
+Liquid-cooled thermal management of a prismatic lithium-ion cell in ANSYS Fluent — from geometry and meshing through a transient CHT solve to a parametric study of coolant type and flow rate, benchmarked against published trends.
+
+**Status:** 🟡 In progress — geometry & meshing stage. A simplified straight-channel reproduction of a published mini-channel cold-plate study, chosen so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end.
+
+---
+
+## 1. Objective
+
+Predict how a liquid cold plate controls the temperature of a discharging prismatic Li-ion cell, and how the result depends on:
+
+- **coolant type** — water vs 50% ethylene-glycol/water
+- **coolant mass flow rate** — 1e-5 vs 1e-4 kg/s
+
+The emphasis, as across this portfolio, is not just running the case but showing the result is trustworthy: iterative convergence, a mesh-independence check, and validation against the reference study's reported trends.
+
+Reported quantities: maximum cell temperature, temperature uniformity (ΔT across the cell), coolant outlet temperature rise, and channel pressure drop (ΔP).
+
+## 2. Reference
+
+Simplified reproduction of:
+B. W. Riyandwita, S. A. Pradanawati, M. Nazri, *Variations in Mass Flow Rate and Number of Channels in the Prismatic Form Lithium-Ion Battery Cell Cooling System Using Water Cooling and Ethylene Glycol by CFD Method*, ICO-SEID 2022. DOI 10.4108/eai.23-11-2022.2341544.
+
+Cold-plate CFD methodology basis: S. Panchal et al., *Thermal design and simulation of mini-channel cold plate for water-cooled large-sized prismatic Li-ion battery* (University of Waterloo).
+
+## 3. Scope choices (deliberate simplifications)
+
+| Reference | This case | Reason |
+|---|---|---|
+| Serpentine channels | Straight parallel channels | Buildable/meshable in the time budget; identical governing physics |
+| Two cold plates (both faces) | One cold plate (one face) | Demonstrates CHT with half the geometry effort |
+| ~1.1M cells | Coarser mesh, refined via independence study | Learning-scale; refine only where it changes the answer |
+| Cell tabs modelled | Tabs omitted | Heat source is the cell body; tabs add geometry, not insight |
+
+Each simplification is a stated engineering choice, not an oversight — the physics demonstrated (coupled solid–fluid heat transfer) is unchanged.
+
+## 4. Geometry
+
+| Part | Dimensions | Material |
+|---|---|---|
+| Battery cell | 118 × 63 × 10 mm | Li-ion (solid, heat source) |
+| Cold plate | 118 × 63 × 7 mm | Aluminium |
+| Channels (×5) | 5 × 5 mm, straight, along the 118 mm length | Fluid (water / glycol) |
+
+Cooling is **face-type**: the plate contacts the large 118 × 63 face, maximising contact area. Heat path: cell → plate → coolant → outlet.
+
+## 5. Material & source properties
+
+**Battery:** ρ = 2500 kg/m³, cp = 1000 J/kg·K, k = 3 W/m·K. Discharge heat applied as a volumetric source.
+
+**Aluminium plate:** ρ = 2719 kg/m³, cp = 871 J/kg·K, k = 202.4 W/m·K.
+
+**Coolants:**
+
+| Property | Water | 50% Ethylene-glycol |
+|---|---|---|
+| ρ (kg/m³) | 998.2 | 1087 |
+| cp (J/kg·K) | 4184 | 3285 |
+| k (W/m·K) | 0.598 | 0.37 |
+
+## 6. Boundary conditions & solver
+
+| Setting | Value |
+|---|---|
+| Analysis | Transient |
+| Solver | Pressure-based |
+| Energy | On |
+| Flow | Laminar (Re < 2300) |
+| Inlet | Mass-flow, T = 26.85 °C; 1e-5 and 1e-4 kg/s |
+| Outlet | Outflow |
+| Cooled outer walls | Convection, h = 5 W/m²·K, T∞ = 300 K |
+
+Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen. Heat crosses the cell–plate and plate–fluid contacts through coupled interfaces.
+
+## 7. Planned runs
+
+| Case | Coolant | Mass flow (kg/s) |
+|---|---|---|
+| 1 | Water | 1e-4 |
+| 2 | Water | 1e-5 |
+| 3 | 50% glycol | 1e-4 |
+| 4 | 50% glycol | 1e-5 |
+
+## 8. Verification & validation
+
+- **Convergence:** monitor residuals and a surface quantity (outlet T) per time step.
+- **Mesh independence:** compare outlet temperature across mesh densities.
+- **Validation:** check the max-temperature-vs-time trend against the reference — higher mass flow should give a lower peak; glycol should trend like water.
+
+## 9. Results
+
+_To be filled in: max-temperature-vs-time curves, temperature contours on cell and plate, outlet temperature rise, channel pressure drop, and the reference-trend comparison._
+
+## 10. What this case demonstrates
+
+- Conjugate heat transfer (solid conduction coupled to channel flow)
+- Transient thermal response of a discharging cell
+- Effect of coolant choice and flow rate on cooling performance
+- The pumping-power vs cooling trade-off (pressure drop vs temperature)
+
+---
+
+*Tools: ANSYS Fluent (student) · SpaceClaim · Ansys Meshing · Python (post-processing)*

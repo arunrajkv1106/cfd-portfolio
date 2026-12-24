@@ -13,6 +13,7 @@ defensible.
 | Case | Description | Status |
 |---|---|---|
 | [NACA 0015 Airfoil](naca0015-airfoil/) | 2D RANS — lift, drag, and pressure distribution, validated against experiment | 🟡 In progress |
+| [Battery Cold-Plate CHT](battery-coldplate-cht/) | Transient conjugate heat transfer — liquid-cooled prismatic Li-ion cell, coolant & flow-rate study | 🟡 In progress |
 
 *(more cases coming)*
 
