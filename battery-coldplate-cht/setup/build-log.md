@@ -38,3 +38,14 @@ Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applie
 - **Inflation:** Program Controlled, 5 layers, growth 1.2, on all fluid walls. Captures the thermal boundary layer (Pr = 7, δ_t/δ ≈ 0.52). High-k aluminium → near-isothermal plate → all four channel walls heat the water → inflate all.
 - **Final mesh:** 187,384 all-hex cells, orthogonal quality min 0.707 / avg 0.94. Within the Ansys Student ~512 k cap. **Mesh complete.**
 - Boundary-layer check: D_h = 5 mm, u ≈ 0.8 mm/s, Re ≈ 4, L_h ≈ 1 mm (velocity developed), Pr ≈ 7, L_t ≈ 7 mm.
+
+## Setup (Fluent)
+
+- **Physics:** Transient, Energy on, Laminar (Re ≈ 0.4–4). Double precision.
+- **Heat source, not MSMD:** cell modelled as a fixed volumetric heat source (~1.8×10⁵ W/m³, from Q = I(E−V) + TΔS·I/nF). Full MSMD would need the electrical network (tabs/busbars) = new geometry → documented future extension.
+- **Materials:** battery = Li-ion (k=3, builds the hotspot), plate = aluminium (k=202), fluid = water. Material matters even with a fixed source — using Al for the battery would erase the hotspot.
+- **Coupled wall:** battery↔plate interface converted interior→coupled wall (`/mesh/modify-zones/slit-interior-between-diff-materials`) so each side keeps its own k and the gradient can kink while T and flux stay continuous.
+- **Boundary conditions:** inlet = mass-flow 1e-4 kg/s @ 300 K (BC type matches the data); outlet = outflow (fully developed, L_h≈1mm≪118mm); outer walls (battery, plate) = convection h=5, T∞=300 K; internal interfaces = coupled walls.
+- **Initialization:** standard, 300 K everywhere (initial condition vs ongoing boundary condition). Velocity solved only in fluid.
+- **Methods:** SIMPLE, second-order upwind, first-order implicit transient.
+- **Monitors (4):** T_max (safety), ΔT=T_max−T_min (uniformity), outlet T (heat absorbed), ΔP (pump power). Pass/fail: T_max < ~308 K AND ΔT < ~5 K, at every instant.
