@@ -2,7 +2,7 @@
 
 Liquid-cooled thermal management of a prismatic lithium-ion cell in ANSYS Fluent — from geometry and meshing through a transient CHT solve to a parametric study of coolant type and flow rate, benchmarked against published trends.
 
-**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved and post-processed with a clean, validated pressure drop; Cases 2-4 (coolant & flow-rate sweep) and the mesh-independence study pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
+**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved to **steady state** (T_max = 53 degC) with a clean, analytically validated pressure drop; Cases 2-4 (coolant & flow-rate sweep) and the mesh-independence study pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
 
 ---
 
@@ -91,7 +91,7 @@ The 1 mm element size is what creates proper cells across the thin 1 mm plate wa
 
 | Setting | Value |
 |---|---|
-| Analysis | Transient |
+| Analysis | Transient, marched to steady state |
 | Solver | Pressure-based |
 | Energy | On |
 | Flow | Laminar (Re < 2300) |
@@ -105,6 +105,8 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 
 ## 7. Planned runs
 
+Each case is run to **steady state** — the transient is marched until the T_max monitor flattens and the energy balance closes — giving the design-limiting peak temperature. The same criterion is applied to all four cases for a consistent comparison.
+
 | Case | Coolant | Mass flow (kg/s) |
 |---|---|---|
 | 1 | Water | 1e-4 |
@@ -114,9 +116,9 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 
 ## 7a. Physical sanity checks (first principles, no reference needed)
 
-- **Outlet temperature bracketed:** inlet 300 K < outlet 318.3 K < T_max 320.6 K. The coolant leaves warmer than it entered but below the solid's peak — it cannot exceed what it is cooling. ✅
+- **Outlet temperature bracketed:** inlet 300 K < outlet 323.65 K < T_max 326.21 K. The coolant leaves warmer than it entered but below the solid's peak — it cannot exceed what it is cooling. ✅
 - **Temperature gradient direction:** coolest near the inlet (fresh water), hottest downstream (warmed water) — the expected conjugate-heat-transfer behaviour, visible in the contour. ✅
-- **Approximate energy balance** — at true steady state, generation = removal. Worked term by term:
+- **Steady-state energy balance** — at true steady state, generation = removal and the storage term vanishes. Worked term by term:
 
 **Heat generated** (volumetric source × cell volume):
 
@@ -126,25 +128,25 @@ where $V_{batt} = 0.118\times0.063\times0.010 = 7.43\times10^{-5}\ \mathrm{m^3}$
 
 **Heat carried off by the coolant** (mass flow absorbing energy as its temperature rises):
 
-$$\dot{Q}_{cool} = \dot{m}\,c_p\,\Delta T_{cool} = (1\times10^{-4})(4184)(18.4) = 7.7\ \mathrm{W}$$
+$$\dot{Q}_{cool} = \dot{m}\,c_p\,\Delta T_{cool} = (1\times10^{-4})(4184)(23.65) = 9.9\ \mathrm{W}$$
 
-with $\Delta T_{cool} = T_{out}-T_{in} = 318.4-300 = 18.4\ \mathrm{K}$.
+with $\Delta T_{cool} = T_{out}-T_{in} = 323.65-300 = 23.65\ \mathrm{K}$.
 
 **Heat leaking through outer walls** (natural convection, $\dot{Q}_{wall}=h\,A\,\Delta T$):
 
-$$\dot{Q}_{wall} = (5)(0.023)(17) \approx 2.0\ \mathrm{W}$$
+$$\dot{Q}_{wall} = (5)(0.023)(22) \approx 2.5\ \mathrm{W}$$
 
 Inputs:
 
-$$h \approx 5\ \mathrm{W/m^2K}\ \text{(still air)}, \qquad \Delta T = \bar{T}_\mathrm{solid}-T_\mathrm{amb} = 317-300 = 17\ \mathrm{K}, \qquad A \approx 0.023\ \mathrm{m^2}$$
+$$h \approx 5\ \mathrm{W/m^2K}\ \text{(still air)}, \qquad \Delta T = \bar{T}_\mathrm{solid}-T_\mathrm{amb} = 322-300 = 22\ \mathrm{K}, \qquad A \approx 0.023\ \mathrm{m^2}$$
 
-The mean solid temperature sits midway between $T_\mathrm{min}=313.9\ \mathrm{K}$ and $T_\mathrm{max}=320.6\ \mathrm{K}$; the area is two large faces $2(0.118\times0.063)=0.0149$ plus edge strips $\approx0.008$.
+The mean solid temperature sits midway between $T_\mathrm{min}=317.71\ \mathrm{K}$ and $T_\mathrm{max}=326.21\ \mathrm{K}$; the area is two large faces $2(0.118\times0.063)=0.0149$ plus edge strips $\approx0.008$.
 
 **Balance:**
 
-$$\dot{Q}_{gen} = \dot{Q}_{cool} + \dot{Q}_{wall} + \dot{Q}_{stored} \;\Rightarrow\; \dot{Q}_{stored} = 13.4 - 7.7 - 2 \approx 3.7\ \mathrm{W}$$
+$$\dot{Q}_{gen} \approx \dot{Q}_{cool} + \dot{Q}_{wall} \;\Rightarrow\; 13.4 \approx 9.9 + 2.5 = 12.4\ \mathrm{W}$$
 
-About 3.7 W is still raising the solid's temperature at $t=800\ \mathrm{s}$ — the cell is near, but not fully at, steady state, consistent with the still-rising $T_{max}$ curve. The terms close to the right order of magnitude, so no energy leaks out of the model. ✅
+The removal terms close on the 13.4 W source to within ~1 W (≈7%), the residual being hand-estimate error in the wall $h$ and area. Crucially the storage term has gone to zero — at the earlier 800 s snapshot ~3.7 W was still being absorbed by the solid; at steady state that term vanishes, which is exactly what "steady" means and what the flat T_max curve confirms. ✅
 
 ## 8. Verification & Validation
 
@@ -177,19 +179,21 @@ The reference also notes that **even the higher mass flow (1e-4 kg/s) does not f
 
 ## 9. Results
 
-### Case 1 — water, 1e-4 kg/s (transient, 800 s, pressure-outlet)
+### Case 1 — water, 1e-4 kg/s (steady state, pressure-outlet)
 
-Final run with the `pressure-outlet` (0 Pa gauge) outlet. Values read as: T_max/T_min = Max/Min on the battery volume; outlet T = mass-weighted average; ΔP = area-weighted average of static pressure on the inlet (outlet = 0, so the inlet reading is ΔP).
+Run to **steady state** by marching the transient until the T_max monitor flattened (~2100 s of flow time; storage term → 0). Steady state is the design-limiting condition — the worst-case temperature the cell reaches under continuous discharge. Values read as: T_max/T_min = Max/Min on the battery volume; outlet T = mass-weighted average; ΔP = area-weighted average of static pressure on the inlet (outlet = 0, so the inlet reading is ΔP).
 
 | Quantity | Value | Note |
 |---|---|---|
-| Max cell temperature, T_max | 320.62 K (47.5 degC) | hotspot at the downstream-top edge |
-| Min cell temperature, T_min | 313.94 K (40.8 degC) | near the inlet |
-| Temperature uniformity, dT = T_max - T_min | 6.68 K | slightly above the ~5 K target |
-| Outlet coolant temperature (mass-weighted) | 318.32 K | rise of 18.3 K above the 300 K inlet |
-| Pressure drop, dP | 0.105 Pa | now readable; matches the ~0.1 Pa hand estimate |
+| Max cell temperature, T_max | 326.21 K (53.1 degC) | hotspot at the downstream-top edge |
+| Min cell temperature, T_min | 317.71 K (44.6 degC) | near the inlet |
+| Temperature uniformity, dT = T_max - T_min | 8.50 K | above the ~5 K target |
+| Outlet coolant temperature (mass-weighted) | 323.65 K | rise of 23.7 K above the 300 K inlet |
+| Pressure drop, dP | 0.105 Pa | unchanged from the transient — pressure is set by the flow, not the thermal state |
 
-**Reading of Case 1:** the cell heats from 300 K to ~47.5 degC — above the 35 degC ideal target, consistent with the reference finding that even the higher flow does not fully reach 35 degC. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 18 K warmer, confirming real heat removal. The small gap T_max - T_outlet = 2.3 K shows the solid-to-coolant resistance is not the bottleneck; the cell is hot mainly because the coolant itself warmed 18 K (limited by mass-flow heat capacity) — which is exactly why higher flow helps, and what Cases 2-4 test.
+**Reading of Case 1:** at steady state the cell reaches **53 degC** — well above the 35 degC ideal target, reproducing (and sharpening) the reference finding that even the higher flow does not adequately cool the cell. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 23.7 K warmer, confirming real heat removal. The small gap T_max - T_outlet = 2.6 K shows the solid-to-coolant resistance is **not** the bottleneck; the cell is hot mainly because the coolant itself warmed 23.7 K (limited by mass-flow heat capacity) — which is exactly why higher flow helps, and what Cases 2-4 test.
+
+**Transient vs steady:** at the earlier 800 s snapshot T_max was only 320.6 K (47.5 degC) — about 91% of the way to steady, with ~3.7 W still being stored. The warm-up time constant (~400 s observed; lumped estimate ~330 s) predicted settling around 1000-1500 s; the monitor confirmed it flat by ~2100 s. Reporting the steady value, not the mid-transient snapshot, gives the honest worst-case peak.
 
 **Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
 

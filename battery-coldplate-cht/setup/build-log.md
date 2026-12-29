@@ -63,3 +63,11 @@ Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applie
 - Thermal L_t = 0.05*Re*Pr*D_h = 0.05*4*7*5mm = 7 mm.
 - Channel = 118 mm → both entrance lengths ≪ channel → flow fully developed at the exit (velocity ~99%, thermal ~94% of the length).
 - Conclusion: the fully-developed assumption behind outflow / pressure-outlet is valid, so the inlet pressure (with a 0-Pa-gauge outlet) is a legitimate ΔP. (Per-channel Re≈20 → L_h≈5mm, L_t≈35mm — still ≪ 118mm.)
+
+## Case 1 extended to steady state (2026-12-29)
+- Reported Case 1 as steady state, not the 800 s transient snapshot (stronger engineering version — the design-limiting peak).
+- Method: continued the transient from 800 s (no re-initialize), increased Delta t from 1 s to 10-20 s (implicit is unconditionally stable; the fast transient was over), marched until the T_max monitor flattened at ~2100 s flow time.
+- Stop criteria: T_max change < ~0.05 K per 100 s AND energy balance closing (storage -> 0).
+- Steady results: T_max = 326.21 K (53.1 degC), T_min = 317.71 K, outlet T (mass-weighted) = 323.65 K (+23.65 K), dP = 0.105 Pa (unchanged — pressure is set by flow, not thermal state).
+- vs 800 s snapshot (320.6 K): +5.6 K; the snapshot was ~91% to steady with ~3.7 W still stored.
+- Observed warm-up time constant ~400 s (lumped hand estimate ~330 s predicted the ballpark).
