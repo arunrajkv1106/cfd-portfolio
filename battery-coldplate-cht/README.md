@@ -87,10 +87,39 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 - **Convergence:** monitor residuals and a surface quantity (outlet T) per time step.
 - **Mesh independence:** compare outlet temperature across mesh densities.
 - **Validation:** check the max-temperature-vs-time trend against the reference — higher mass flow should give a lower peak; glycol should trend like water.
+- **Fully-developed exit (BC justification):** hydrodynamic entrance length L_h = 0.05*Re*D_h = 1 mm and thermal L_t = 0.05*Re*Pr*D_h = 7 mm are both far smaller than the 118 mm channel, so the flow is fully developed well before the exit. This justifies the outlet BC and makes the inlet pressure (with a 0-Pa-gauge outlet) a valid pressure drop.
+
+## 8a. Design targets (from the reference)
+
+Li-ion cells operate best in a limited temperature window. The reference states:
+
+| Target | Value | Source |
+|---|---|---|
+| Acceptable operating range | 20-60 degC (preferable 15-35 degC) | reference, Fig. 1 |
+| Design target (max cell temperature) | <= 35 degC (308 K) | reference |
+| Temperature uniformity, dT | <= ~5 K | common BTMS practice |
+
+The reference also notes that **even the higher mass flow (1e-4 kg/s) does not fully bring the cell below 35 degC** — a benchmark our result should reproduce.
+
+**Pass/fail used in this study (both, at every instant):** T_max < ~308 K (35 degC) AND dT < ~5 K.
 
 ## 9. Results
 
-_To be filled in: max-temperature-vs-time curves, temperature contours on cell and plate, outlet temperature rise, channel pressure drop, and the reference-trend comparison._
+### Case 1 — water, 1e-4 kg/s (transient, 800 s)
+
+| Quantity | Value | Note |
+|---|---|---|
+| Max cell temperature, T_max | 320.6 K (47.5 degC) | hotspot at the downstream end |
+| Min cell temperature, T_min | 313.9 K (40.8 degC) | near the inlet |
+| Temperature uniformity, dT = T_max - T_min | 6.7 K | slightly above the ~5 K target |
+| Outlet coolant temperature | 318.4 K | rise of 18.4 K above the 300 K inlet |
+| Pressure drop, dP | ~0.1 Pa (negligible) | see note below |
+
+**Reading of Case 1:** the cell heats from 300 K to ~47.5 degC — above the 35 degC ideal target, consistent with the reference finding that even the higher flow does not fully reach 35 degC. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 18 K warmer, confirming real heat removal.
+
+**Pressure-drop note:** with the `outflow` outlet the absolute pressure field floats, so inlet and outlet both read ~5.43e8 Pa (an arbitrary offset) and their difference is lost below display precision. The physical dP is tiny — a Hagen-Poiseuille estimate gives ~0.1 Pa, because the flow is a crawl (Re ~ 4) — so pumping cost is negligible at this flow. Temperatures are unaffected (incompressible flow: T is independent of the absolute pressure level). Remaining cases use a `pressure-outlet` at 0 Pa gauge to anchor the field and read dP directly.
+
+_To add: temperature contours (cell + plate), the T_max-vs-time curve, and the Cases 2-4 comparison (water vs glycol, flow rate)._
 
 ## 10. What this case demonstrates
 
