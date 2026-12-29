@@ -193,6 +193,10 @@ Run to **steady state** by marching the transient until the T_max monitor flatte
 
 **Reading of Case 1:** at steady state the cell reaches **53 degC** — well above the 35 degC ideal target, reproducing (and sharpening) the reference finding that even the higher flow does not adequately cool the cell. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 23.7 K warmer, confirming real heat removal. The small gap T_max - T_outlet = 2.6 K shows the solid-to-coolant resistance is **not** the bottleneck; the cell is hot mainly because the coolant itself warmed 23.7 K (limited by mass-flow heat capacity) — which is exactly why higher flow helps, and what Cases 2-4 test.
 
+![Battery temperature contour, steady state](results/temperature-battery-iso.png)
+
+*Steady-state temperature on the battery (water, 1e-4 kg/s). Flow runs left to right: the inlet (upstream) end stays coolest where fresh water enters, and the peak sits at the downstream end — matching the first-principles prediction that the hotspot forms where the coolant has already warmed. Scale maxes at T_max = 326 K (53 degC).*
+
 **Transient vs steady:** at the earlier 800 s snapshot T_max was only 320.6 K (47.5 degC) — about 91% of the way to steady, with ~3.7 W still being stored. The warm-up time constant (~400 s observed; lumped estimate ~330 s) predicted settling around 1000-1500 s; the monitor confirmed it flat by ~2100 s. Reporting the steady value, not the mid-transient snapshot, gives the honest worst-case peak.
 
 **Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
