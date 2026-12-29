@@ -49,8 +49,6 @@ Cooling is **face-type**: the plate contacts the large 118 × 63 face, maximisin
 |---|---|
 | ![Isometric assembly](geometry/assembly-iso.png) | ![Channels in plate](geometry/cross-section.png) |
 | *Isometric (transparent): 5 channels embedded in the plate* | *End cross-section: 5×5 mm channels, 1 mm plate walls separating coolant from the cell* |
-| ![Front view](geometry/front-view.png) | ![Model tree](geometry/tree-bodies.png) |
-| *Front view: channel layout across the width* | *Model tree: 1 part, 7 bodies + inlet/outlet* |
 
 ## 4a. Mesh
 
