@@ -96,10 +96,12 @@ The 1 mm element size is what creates proper cells across the thin 1 mm plate wa
 | Energy | On |
 | Flow | Laminar (Re < 2300) |
 | Inlet | Mass-flow, T = 26.85 °C; 1e-5 and 1e-4 kg/s |
-| Outlet | Outflow |
+| Outlet | Pressure-outlet, 0 Pa gauge |
 | Cooled outer walls | Convection, h = 5 W/m²·K, T∞ = 300 K |
 
 Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen. Heat crosses the cell–plate and plate–fluid contacts through coupled interfaces.
+
+> **Outlet note:** Case 1 was first run with an `outflow` outlet, which leaves the absolute pressure floating, so inlet and outlet read the same huge offset and the real ΔP (~0.1 Pa) was lost. Switching to a `pressure-outlet` at 0 Pa gauge anchors the datum and makes ΔP readable. This is physically valid here because the hydrodynamic entrance length (~1 mm) is far shorter than the channel, so the flow is fully developed well before the exit (see §8).
 
 ## 7. Planned runs
 
