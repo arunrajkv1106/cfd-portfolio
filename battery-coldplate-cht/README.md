@@ -132,7 +132,11 @@ with $\Delta T_{cool} = T_{out}-T_{in} = 318.4-300 = 18.4\ \mathrm{K}$.
 
 $$\dot{Q}_{wall} = (5)(0.023)(17) \approx 2.0\ \mathrm{W}$$
 
-with $h\approx5\ \mathrm{W/m^2K}$ (still air), $\Delta T=\bar{T}_\mathrm{solid}-T_\mathrm{amb}=317-300=17\ \mathrm{K}$ (mean solid midway between $T_{min}=313.9$ and $T_{max}=320.6$), and $A\approx0.023\ \mathrm{m^2}$ = two large faces $2(0.118\times0.063)=0.0149$ plus edge strips $\approx0.008$.
+Inputs:
+
+$$h \approx 5\ \mathrm{W/m^2K}\ \text{(still air)}, \qquad \Delta T = \bar{T}_\mathrm{solid}-T_\mathrm{amb} = 317-300 = 17\ \mathrm{K}, \qquad A \approx 0.023\ \mathrm{m^2}$$
+
+The mean solid temperature sits midway between $T_\mathrm{min}=313.9\ \mathrm{K}$ and $T_\mathrm{max}=320.6\ \mathrm{K}$; the area is two large faces $2(0.118\times0.063)=0.0149$ plus edge strips $\approx0.008$.
 
 **Balance:**
 
