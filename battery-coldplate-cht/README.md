@@ -2,7 +2,7 @@
 
 Liquid-cooled thermal management of a prismatic lithium-ion cell in ANSYS Fluent — from geometry and meshing through a transient CHT solve to a parametric study of coolant type and flow rate, benchmarked against published trends.
 
-**Status:** 🟡 In progress — geometry & meshing stage. A simplified straight-channel reproduction of a published mini-channel cold-plate study, chosen so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end.
+**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved and post-processed; Cases 2-4 (coolant & flow-rate sweep) and the mesh-independence study pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
 
 ---
 
@@ -107,7 +107,19 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 | 3 | 50% glycol | 1e-4 |
 | 4 | 50% glycol | 1e-5 |
 
-## 8. Verification & validation
+## 7a. Physical sanity checks (first principles, no reference needed)
+
+- **Outlet temperature bracketed:** inlet 300 K < outlet 318.4 K < T_max 320.6 K. The coolant leaves warmer than it entered but below the solid's peak — it cannot exceed what it is cooling. ✅
+- **Temperature gradient direction:** coolest near the inlet (fresh water), hottest downstream (warmed water) — the expected conjugate-heat-transfer behaviour, visible in the contour. ✅
+- **Approximate energy balance:** heat generated Q_gen = 1.8e5 W/m3 * 7.43e-5 m3 ~ 13.4 W. Heat carried by coolant = m_dot*cp*dT = 1e-4*4184*18.4 ~ 7.7 W; wall convection ~2 W. The remainder (~4 W) is still being stored at 800 s — i.e. the cell is near, but not fully at, steady state, consistent with the still-rising T_max curve. ✅ (order-of-magnitude closure)
+
+## 8. Verification & Validation
+
+**Verification — are we solving the equations right?** (convergence, mesh independence)
+- **Iterative convergence:** residuals fall and each time step converges within the inner-iteration cap; T_max and outlet-T monitors tracked over the run. ✅
+- **Mesh independence:** 🟡 to do — compare outlet T / T_max across 2-3 mesh densities (planned, mirroring the reference Table 5).
+
+**Validation — are we solving the right equations?** (vs the reference)
 
 - **Convergence:** monitor residuals and a surface quantity (outlet T) per time step.
 - **Mesh independence:** compare outlet temperature across mesh densities.
@@ -157,6 +169,15 @@ _To add: temperature contours (cell + plate), the T_max-vs-time curve, and the C
 
 *Tools: ANSYS Fluent (student) · SpaceClaim · Ansys Meshing · Python (post-processing)*
 
+## 10a. Key learnings
+
+- **Material properties matter even with a fixed heat source.** The cell's low conductivity (k = 3) is what builds the internal hotspot; modelling it as aluminium would erase it. The source sets *how much* heat; the material sets *where it goes*.
+- **Different materials at an interface need a coupled wall, not an interior face** — so each side keeps its own conductivity and the temperature gradient can kink while flux stays continuous.
+- **Mesh cell size must match the smallest feature.** A default size far larger than the 1 mm wall collapsed cells to zero quality; matching it fixed the mesh.
+- **Low-conductivity (fluid) walls, not high-conductivity (metal) walls, need near-wall refinement.** Aluminium is near-isothermal (gentle gradient); the steep gradient is in the water, so inflation goes there.
+- **A floating pressure reference hides ΔP.** `outflow` leaves absolute pressure undefined; a `pressure-outlet` datum makes ΔP readable — and only pressure *differences* are physical anyway.
+- **Peak temperature and uniformity (ΔT) are independent targets** — a uniformly hot cell still fails on safety; both must pass.
+
 ## 11. Engineering Log — Problems Encountered & How They Were Resolved
 
 A record of the real obstacles in this study and the reasoning used to resolve them — the debugging, not just the final numbers.
@@ -170,3 +191,12 @@ A record of the real obstacles in this study and the reasoning used to resolve t
 | 5 | Warning: **interior face between different materials** (battery ↔ plate) | A plain interior face cannot give each side its own conductivity (k = 3 vs 202), so the interface flux is mis-computed | `/mesh/modify-zones/slit-interior-between-diff-materials` converts it to a **coupled wall** pair — each side keeps its own k and the solver balances the flux for the interface temperature |
 | 6 | Coolant was **touching the cell directly** | Channels were initially placed at the battery interface (Option A) | Body-translate the 5 channels 1 mm into the plate (**Option B**) → a 1 mm aluminium wall separates coolant from the cell: a true cold plate |
 | 7 | **Pressure drop unreadable** (inlet = outlet = 5.43×10⁸ Pa) | The `outflow` BC leaves absolute pressure floating, so ΔP is lost below display precision | Switch the outlet to **pressure-outlet at 0 Pa gauge** to anchor the datum; the entrance-length check (L_h = 1 mm, L_t = 7 mm ≪ 118 mm) confirms fully-developed flow, so inlet pressure = a valid ΔP |
+
+---
+
+## Tools
+ANSYS Fluent 2025 R2 (Student) - SpaceClaim/DesignModeler - Ansys Meshing - transient laminar CHT.
+
+## References
+- B. W. Riyandwita, S. A. Pradanawati, M. Nazri (2022), *Variations in Mass Flow Rate and Number of Channels in the Prismatic Form Lithium-Ion Battery Cell Cooling System Using Water Cooling and Ethylene Glycol by CFD Method*, ICO-SEID 2022. DOI 10.4108/eai.23-11-2022.2341544. - primary reproduction source.
+- S. Panchal, R. Khasow, I. Dincer, M. Agelin-Chaab, R. Fraser, M. Fowler, *Thermal design and simulation of mini-channel cold plate for water-cooled large-sized prismatic lithium-ion battery*, University of Waterloo. - cold-plate CFD methodology basis.
