@@ -191,7 +191,21 @@ Final run with the `pressure-outlet` (0 Pa gauge) outlet. Values read as: T_max/
 
 **Reading of Case 1:** the cell heats from 300 K to ~47.5 degC — above the 35 degC ideal target, consistent with the reference finding that even the higher flow does not fully reach 35 degC. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 18 K warmer, confirming real heat removal. The small gap T_max - T_outlet = 2.3 K shows the solid-to-coolant resistance is not the bottleneck; the cell is hot mainly because the coolant itself warmed 18 K (limited by mass-flow heat capacity) — which is exactly why higher flow helps, and what Cases 2-4 test.
 
-**Pressure-drop validation:** switching the outlet from `outflow` to `pressure-outlet` (0 Pa gauge) anchored the pressure datum and made ΔP readable. The measured **0.105 Pa** sits right on the analytical Hagen-Poiseuille estimate (~0.1 Pa for this Re ~ 4 crawl) — an independent check that both the solver and the hand calculation agree. Pumping cost is therefore negligible at this flow. Temperatures are essentially unchanged from the earlier `outflow` run (T_max 320.6 vs 320.6 K), confirming the outlet-BC switch only fixes the pressure reference, not the thermal field.
+**Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
+
+$$u = \frac{\dot{m}_{ch}}{\rho A_{ch}} = \frac{2\times10^{-5}}{(998.2)(2.5\times10^{-5})} = 8.0\times10^{-4}\ \text{m/s}, \qquad Re = \frac{\rho u D_h}{\mu} = \frac{(998.2)(8.0\times10^{-4})(5\times10^{-3})}{1.0\times10^{-3}} \approx 4$$
+
+For fully-developed laminar flow in a **square** duct the friction factor is $f = C/Re$ with $C = 56.9$ (Darcy; a circular pipe would use 64):
+
+$$\Delta P = f\,\frac{L}{D_h}\,\frac{\rho u^2}{2} = \frac{56.9}{4}\cdot\frac{0.118}{0.005}\cdot\frac{(998.2)(8.0\times10^{-4})^2}{2} = (14.2)(23.6)(3.19\times10^{-4}) \approx 0.107\ \text{Pa}$$
+
+| Source | ΔP |
+|---|---|
+| Analytical (square-duct Hagen-Poiseuille) | 0.107 Pa |
+| CFD (pressure-outlet run) | 0.105 Pa |
+| **Agreement** | **within ~2 %** |
+
+The two agree to ~2 %, an independent confirmation that the solver resolves the channel flow correctly. (The simpler circular form $\Delta P = 32\mu L u / D_h^2$ gives 0.121 Pa; the square-duct factor 56.9 is the correct one and lands closer.) Pumping cost is negligible at this Re ~ 4 crawl. Temperatures are essentially unchanged from the earlier `outflow` run, confirming the outlet-BC switch only fixes the pressure reference, not the thermal field.
 
 _To add: temperature contours (cell + plate), the T_max-vs-time curve, and the Cases 2-4 comparison (water vs glycol, flow rate)._
 
