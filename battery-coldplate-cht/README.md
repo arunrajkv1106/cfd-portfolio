@@ -205,6 +205,10 @@ Run to **steady state** by marching the transient until the T_max monitor flatte
 
 **Transient vs steady:** at the earlier 800 s snapshot T_max was only 320.6 K (47.5 degC) — about 91% of the way to steady, with ~3.7 W still being stored. The warm-up time constant (~400 s observed; lumped estimate ~330 s) predicted settling around 1000-1500 s; the monitor confirmed it flat by ~2100 s. Reporting the steady value, not the mid-transient snapshot, gives the honest worst-case peak.
 
+![Max temperature vs time](results/tmax-vs-time.png)
+
+*T_max monitor vs flow time. The cell warms from 300 K and the curve flattens to the steady value (~326 K) by ~2100 s — the visual proof that steady state is reached (storage term -> 0). The exponential approach matches the estimated warm-up time constant. T_min follows the same shape, flattening at 317.7 K.*
+
 **Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
 
 $$u = \frac{\dot{m}_{ch}}{\rho A_{ch}} = \frac{2\times10^{-5}}{(998.2)(2.5\times10^{-5})} = 8.0\times10^{-4}\ \text{m/s}, \qquad Re = \frac{\rho u D_h}{\mu} = \frac{(998.2)(8.0\times10^{-4})(5\times10^{-3})}{1.0\times10^{-3}} \approx 4$$
