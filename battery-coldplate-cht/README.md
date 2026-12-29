@@ -88,6 +88,20 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 - **Mesh independence:** compare outlet temperature across mesh densities.
 - **Validation:** check the max-temperature-vs-time trend against the reference — higher mass flow should give a lower peak; glycol should trend like water.
 
+## 8a. Design targets (from the reference)
+
+Li-ion cells operate best in a limited temperature window. The reference states:
+
+| Target | Value | Source |
+|---|---|---|
+| Acceptable operating range | 20-60 degC (preferable 15-35 degC) | reference, Fig. 1 |
+| Design target (max cell temperature) | <= 35 degC (308 K) | reference |
+| Temperature uniformity, dT | <= ~5 K | common BTMS practice |
+
+The reference also notes that **even the higher mass flow (1e-4 kg/s) does not fully bring the cell below 35 degC** — a benchmark our result should reproduce.
+
+**Pass/fail used in this study (both, at every instant):** T_max < ~308 K (35 degC) AND dT < ~5 K.
+
 ## 9. Results
 
 ### Case 1 — water, 1e-4 kg/s (transient, 800 s)
