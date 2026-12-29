@@ -72,9 +72,12 @@ The 1 mm element size is what creates proper cells across the thin 1 mm plate wa
 
 ## 5. Material & source properties
 
-**Battery:** ρ = 2500 kg/m³, cp = 1000 J/kg·K, k = 3 W/m·K. Discharge heat applied as a volumetric source.
+**Solids** (battery heat applied as a volumetric source):
 
-**Aluminium plate:** ρ = 2719 kg/m³, cp = 871 J/kg·K, k = 202.4 W/m·K.
+| Material | ρ (kg/m³) | cp (J/kg·K) | k (W/m·K) | Role |
+|---|---|---|---|---|
+| Battery (Li-ion) | 2500 | 1000 | 3 | heat source; low k builds the internal hotspot |
+| Aluminium plate | 2719 | 871 | 202.4 | spreads heat, near-isothermal |
 
 **Coolants:**
 
