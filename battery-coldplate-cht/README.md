@@ -177,6 +177,15 @@ The reference also notes that **even the higher mass flow (1e-4 kg/s) does not f
 
 **Pass/fail used in this study (both, at every instant):** T_max < ~308 K (35 degC) AND dT < ~5 K.
 
+**Case 1 compliance verdict (steady state).** Both targets fail, and the max-temperature target fails comprehensively:
+
+| Target | Type | Case 1 result | Verdict |
+|---|---|---|---|
+| T_max < 35 degC | absolute (per-cell, over the volume) | 53.1 degC; even T_min = 44.6 degC, so **100% of the cell volume exceeds 35 degC** | fails |
+| dT < 5 K | global uniformity (single number, T_max - T_min) | 8.50 K | fails |
+
+The >35 degC check is an absolute temperature target, so it is evaluated over the whole cell volume (Volume Integral on the battery zone) — and because the coldest point (44.6 degC) is already above 35 degC, the entire cell is non-compliant, not just a hotspot. The dT target is not a region but a single global metric (hottest minus coldest), reported as one number. This reproduces and sharpens the reference conclusion that the higher flow alone does not adequately cool the cell.
+
 ## 9. Results
 
 ### Case 1 — water, 1e-4 kg/s (steady state, pressure-outlet)
