@@ -87,6 +87,7 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 - **Convergence:** monitor residuals and a surface quantity (outlet T) per time step.
 - **Mesh independence:** compare outlet temperature across mesh densities.
 - **Validation:** check the max-temperature-vs-time trend against the reference — higher mass flow should give a lower peak; glycol should trend like water.
+- **Fully-developed exit (BC justification):** hydrodynamic entrance length L_h = 0.05*Re*D_h = 1 mm and thermal L_t = 0.05*Re*Pr*D_h = 7 mm are both far smaller than the 118 mm channel, so the flow is fully developed well before the exit. This justifies the outlet BC and makes the inlet pressure (with a 0-Pa-gauge outlet) a valid pressure drop.
 
 ## 8a. Design targets (from the reference)
 

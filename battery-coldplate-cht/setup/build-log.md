@@ -56,3 +56,10 @@ Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applie
 - Outlet T = 318.4 K → 18.4 K rise above the 300 K inlet.
 - dP: inlet = outlet = 5.43e8 Pa (floating offset from the outflow BC); real dP ~0.1 Pa (Hagen-Poiseuille, Re~4) — negligible, below display precision. Temperatures unaffected (incompressible). Fix: switch outlet to pressure-outlet (0 Pa gauge) for a clean dP; apply to all 4 cases.
 - Physics check: temperature gradient along the flow (cool inlet → hot downstream) = expected CHT behaviour. Peak ~47.5 degC > 35 degC target, matching the reference trend.
+
+## Entrance-length check (outlet BC justification)
+
+- Hydrodynamic L_h = 0.05*Re*D_h = 0.05*4*5mm = 1 mm.
+- Thermal L_t = 0.05*Re*Pr*D_h = 0.05*4*7*5mm = 7 mm.
+- Channel = 118 mm → both entrance lengths ≪ channel → flow fully developed at the exit (velocity ~99%, thermal ~94% of the length).
+- Conclusion: the fully-developed assumption behind outflow / pressure-outlet is valid, so the inlet pressure (with a 0-Pa-gauge outlet) is a legitimate ΔP. (Per-channel Re≈20 → L_h≈5mm, L_t≈35mm — still ≪ 118mm.)
