@@ -157,18 +157,16 @@ _To add: temperature contours (cell + plate), the T_max-vs-time curve, and the C
 
 *Tools: ANSYS Fluent (student) · SpaceClaim · Ansys Meshing · Python (post-processing)*
 
-## 11. Engineering log — problems encountered & how they were resolved
+## 11. Engineering Log — Problems Encountered & How They Were Resolved
 
-Real issues hit during the build and how each was diagnosed and fixed.
+A record of the real obstacles in this study and the reasoning used to resolve them — the debugging, not just the final numbers.
 
-| # | Problem | Cause | Resolution |
+| # | Problem | Diagnosis | Resolution |
 |---|---|---|---|
-| 1 | Mesh **Method dropdown / New Sketch unavailable** | The method was inserted before any bodies were selected, so the Details panel kept showing body properties instead of the method | Select all bodies in the graphics window first, then right-click → Insert → Method → MultiZone (Hexa) |
+| 1 | Mesh **Method dropdown / New Sketch unavailable** | The method was inserted before any bodies were selected, so the Details panel kept showing body properties instead of the method | Select all bodies in the graphics window first, then Insert → Method → **MultiZone (Hexa)** |
 | 2 | Sketch reported **over-constrained** | The rectangle was snapped corner-to-corner *and* dimensioned — its size was defined twice | Delete the redundant dimension; the corner coincidences already fix the size |
-| 3 | Fluent **froze on save / initialize** | The working directory was on a OneDrive-synced path, so file writes stalled | Moved the project to a local, non-synced folder; Ctrl+S then saves instantly |
-| 4 | Mesh **min orthogonal quality = 0** (error cells) | The default element size (~13 mm) was far larger than the 1 mm plate walls, so cells collapsed into zero-quality slivers | Set Element Size = 1 mm (matched to the smallest feature); min quality jumped 0 → 0.76 |
-| 5 | Warning: **interior face between different materials** (battery ↔ plate) | A plain interior face cannot give each side its own conductivity (k = 3 vs 202), so it mis-computes the interface | `/mesh/modify-zones/slit-interior-between-diff-materials` converts the interior face into a **coupled wall** pair (each side keeps its own k; the solver balances the flux for the interface temperature) |
-| 6 | Coolant was **touching the cell directly** | Channels were initially placed at the battery interface (Option A) | Body-translate the 5 channels 1 mm into the plate (Option B) → a 1 mm aluminium wall separates coolant from the cell — a true cold plate |
-| 7 | **Pressure drop unreadable** (inlet = outlet = 5.43×10⁸ Pa) | The `outflow` BC leaves the absolute pressure floating, so ΔP is lost below display precision | Switch the outlet to `pressure-outlet` at 0 Pa gauge to anchor the datum; the entrance-length check (L_h = 1 mm, L_t = 7 mm ≪ 118 mm channel) confirms fully-developed flow, so inlet pressure = a valid ΔP |
-
-**What this log demonstrates:** each fix came from understanding the *cause* — a units/feature-size mismatch, a material-interface treatment, a floating pressure reference — not from trial and error. That diagnostic habit is the transferable skill.
+| 3 | Fluent **froze on save / initialize** | Working directory was on a OneDrive-synced path, so file writes stalled | Moved the project to a **local, non-synced folder**; saves then complete instantly |
+| 4 | Mesh **min orthogonal quality = 0** (error cells) | The default element size (~13 mm) was far larger than the 1 mm plate walls, so cells collapsed into zero-quality slivers | Set **Element Size = 1 mm** (matched to the smallest feature); min quality jumped 0 → 0.76 |
+| 5 | Warning: **interior face between different materials** (battery ↔ plate) | A plain interior face cannot give each side its own conductivity (k = 3 vs 202), so the interface flux is mis-computed | `/mesh/modify-zones/slit-interior-between-diff-materials` converts it to a **coupled wall** pair — each side keeps its own k and the solver balances the flux for the interface temperature |
+| 6 | Coolant was **touching the cell directly** | Channels were initially placed at the battery interface (Option A) | Body-translate the 5 channels 1 mm into the plate (**Option B**) → a 1 mm aluminium wall separates coolant from the cell: a true cold plate |
+| 7 | **Pressure drop unreadable** (inlet = outlet = 5.43×10⁸ Pa) | The `outflow` BC leaves absolute pressure floating, so ΔP is lost below display precision | Switch the outlet to **pressure-outlet at 0 Pa gauge** to anchor the datum; the entrance-length check (L_h = 1 mm, L_t = 7 mm ≪ 118 mm) confirms fully-developed flow, so inlet pressure = a valid ΔP |
