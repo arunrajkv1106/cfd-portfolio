@@ -177,13 +177,15 @@ The reference also notes that **even the higher mass flow (1e-4 kg/s) does not f
 
 ### Case 1 — water, 1e-4 kg/s (transient, 800 s)
 
+> 🟡 **Being finalized with the pressure-outlet re-run.** Temperatures below are from the first (outflow) run and will not change — the outlet-BC switch only fixes the pressure datum, not the thermal field. ΔP is pending the re-run.
+
 | Quantity | Value | Note |
 |---|---|---|
 | Max cell temperature, T_max | 320.6 K (47.5 degC) | hotspot at the downstream end |
 | Min cell temperature, T_min | 313.9 K (40.8 degC) | near the inlet |
 | Temperature uniformity, dT = T_max - T_min | 6.7 K | slightly above the ~5 K target |
 | Outlet coolant temperature | 318.4 K | rise of 18.4 K above the 300 K inlet |
-| Pressure drop, dP | ~0.1 Pa (negligible) | see note below |
+| Pressure drop, dP | pending (pressure-outlet re-run) | expected ~0.1 Pa from Hagen-Poiseuille; see note |
 
 **Reading of Case 1:** the cell heats from 300 K to ~47.5 degC — above the 35 degC ideal target, consistent with the reference finding that even the higher flow does not fully reach 35 degC. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 18 K warmer, confirming real heat removal.
 
