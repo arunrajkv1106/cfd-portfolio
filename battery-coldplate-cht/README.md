@@ -45,6 +45,30 @@ Each simplification is a stated engineering choice, not an oversight — the phy
 
 Cooling is **face-type**: the plate contacts the large 118 × 63 face, maximising contact area. Heat path: cell → plate → coolant → outlet.
 
+## 4a. Mesh
+
+Structured hexahedral mesh built in Ansys Meshing.
+
+| Setting | Value | Reason |
+|---|---|---|
+| Method | MultiZone (Hexa) | all bodies prismatic -> clean aligned hex, low numerical diffusion |
+| Element size | 1 mm | matched to the smallest feature (the 1 mm wall); the default (~13 mm) collapsed the thin walls into zero-quality slivers |
+| Inflation | Program Controlled, 5 layers, growth 1.2 | resolves the thermal boundary layer in the water (Pr = 7) on all channel walls |
+| Elements | 187,384 (all Hex8) | within the Ansys Student ~512k cap |
+| Orthogonal quality | min 0.707, avg 0.94 | well above the 0.2 bar |
+| Skewness | max 0.50, avg 0.13 | well below the 0.9 bar |
+
+The 1 mm element size is what creates proper cells across the thin 1 mm plate wall between each channel and the cell. Inflation adds thin near-wall layers inside the channels where the water's temperature gradient is steepest. The entrance-length check (section 8) confirms the flow is fully developed, so the mesh need not resolve a long developing region.
+
+| | |
+|---|---|
+| ![Full mesh](mesh/mesh-full.png) | ![Inflation](mesh/mesh-inflation.png) |
+| *Full hexahedral mesh (187k cells)* | *Channel cross-section: inflation layers resolving the near-wall boundary layer* |
+
+![Mesh quality](mesh/mesh-quality.png)
+
+*Mesh quality: orthogonal quality min 0.707, average 0.94.*
+
 ## 5. Material & source properties
 
 **Battery:** ρ = 2500 kg/m³, cp = 1000 J/kg·K, k = 3 W/m·K. Discharge heat applied as a volumetric source.
