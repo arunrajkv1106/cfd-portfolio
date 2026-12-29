@@ -2,7 +2,7 @@
 
 Liquid-cooled thermal management of a prismatic lithium-ion cell in ANSYS Fluent — from geometry and meshing through a transient CHT solve to a parametric study of coolant type and flow rate, benchmarked against published trends.
 
-**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved and post-processed; Cases 2-4 (coolant & flow-rate sweep) and the mesh-independence study pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
+**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved and post-processed with a clean, validated pressure drop; Cases 2-4 (coolant & flow-rate sweep) and the mesh-independence study pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
 
 ---
 
@@ -114,7 +114,7 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 
 ## 7a. Physical sanity checks (first principles, no reference needed)
 
-- **Outlet temperature bracketed:** inlet 300 K < outlet 318.4 K < T_max 320.6 K. The coolant leaves warmer than it entered but below the solid's peak — it cannot exceed what it is cooling. ✅
+- **Outlet temperature bracketed:** inlet 300 K < outlet 318.3 K < T_max 320.6 K. The coolant leaves warmer than it entered but below the solid's peak — it cannot exceed what it is cooling. ✅
 - **Temperature gradient direction:** coolest near the inlet (fresh water), hottest downstream (warmed water) — the expected conjugate-heat-transfer behaviour, visible in the contour. ✅
 - **Approximate energy balance** — at true steady state, generation = removal. Worked term by term:
 
@@ -175,21 +175,21 @@ The reference also notes that **even the higher mass flow (1e-4 kg/s) does not f
 
 ## 9. Results
 
-### Case 1 — water, 1e-4 kg/s (transient, 800 s)
+### Case 1 — water, 1e-4 kg/s (transient, 800 s, pressure-outlet)
 
-> 🟡 **Being finalized with the pressure-outlet re-run.** Temperatures below are from the first (outflow) run and will not change — the outlet-BC switch only fixes the pressure datum, not the thermal field. ΔP is pending the re-run.
+Final run with the `pressure-outlet` (0 Pa gauge) outlet. Values read as: T_max/T_min = Max/Min on the battery volume; outlet T = mass-weighted average; ΔP = area-weighted average of static pressure on the inlet (outlet = 0, so the inlet reading is ΔP).
 
 | Quantity | Value | Note |
 |---|---|---|
-| Max cell temperature, T_max | 320.6 K (47.5 degC) | hotspot at the downstream end |
-| Min cell temperature, T_min | 313.9 K (40.8 degC) | near the inlet |
-| Temperature uniformity, dT = T_max - T_min | 6.7 K | slightly above the ~5 K target |
-| Outlet coolant temperature | 318.4 K | rise of 18.4 K above the 300 K inlet |
-| Pressure drop, dP | pending (pressure-outlet re-run) | expected ~0.1 Pa from Hagen-Poiseuille; see note |
+| Max cell temperature, T_max | 320.62 K (47.5 degC) | hotspot at the downstream-top edge |
+| Min cell temperature, T_min | 313.94 K (40.8 degC) | near the inlet |
+| Temperature uniformity, dT = T_max - T_min | 6.68 K | slightly above the ~5 K target |
+| Outlet coolant temperature (mass-weighted) | 318.32 K | rise of 18.3 K above the 300 K inlet |
+| Pressure drop, dP | 0.105 Pa | now readable; matches the ~0.1 Pa hand estimate |
 
-**Reading of Case 1:** the cell heats from 300 K to ~47.5 degC — above the 35 degC ideal target, consistent with the reference finding that even the higher flow does not fully reach 35 degC. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 18 K warmer, confirming real heat removal.
+**Reading of Case 1:** the cell heats from 300 K to ~47.5 degC — above the 35 degC ideal target, consistent with the reference finding that even the higher flow does not fully reach 35 degC. A clear temperature gradient develops along the flow direction (cooler at the fresh-water inlet, hotter downstream where the coolant has already warmed) — the expected conjugate-heat-transfer behaviour. The coolant leaves 18 K warmer, confirming real heat removal. The small gap T_max - T_outlet = 2.3 K shows the solid-to-coolant resistance is not the bottleneck; the cell is hot mainly because the coolant itself warmed 18 K (limited by mass-flow heat capacity) — which is exactly why higher flow helps, and what Cases 2-4 test.
 
-**Pressure-drop note:** with the `outflow` outlet the absolute pressure field floats, so inlet and outlet both read ~5.43e8 Pa (an arbitrary offset) and their difference is lost below display precision. The physical dP is tiny — a Hagen-Poiseuille estimate gives ~0.1 Pa, because the flow is a crawl (Re ~ 4) — so pumping cost is negligible at this flow. Temperatures are unaffected (incompressible flow: T is independent of the absolute pressure level). Remaining cases use a `pressure-outlet` at 0 Pa gauge to anchor the field and read dP directly.
+**Pressure-drop validation:** switching the outlet from `outflow` to `pressure-outlet` (0 Pa gauge) anchored the pressure datum and made ΔP readable. The measured **0.105 Pa** sits right on the analytical Hagen-Poiseuille estimate (~0.1 Pa for this Re ~ 4 crawl) — an independent check that both the solver and the hand calculation agree. Pumping cost is therefore negligible at this flow. Temperatures are essentially unchanged from the earlier `outflow` run (T_max 320.6 vs 320.6 K), confirming the outlet-BC switch only fixes the pressure reference, not the thermal field.
 
 _To add: temperature contours (cell + plate), the T_max-vs-time curve, and the Cases 2-4 comparison (water vs glycol, flow rate)._
 
