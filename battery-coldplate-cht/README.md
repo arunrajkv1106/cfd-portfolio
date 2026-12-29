@@ -152,6 +152,10 @@ The removal terms close on the 13.4 W source to within ~1 W (≈7%), the residua
 
 **Verification — are we solving the equations right?** (convergence, mesh independence)
 - **Iterative convergence:** residuals fall and each time step converges within the inner-iteration cap; T_max and outlet-T monitors tracked over the run. ✅
+
+![Scaled residuals](results/residuals.png)
+
+*Scaled residuals. Continuity falls to ~1e-12, the momentum components to ~1e-16, and energy is well converged — each quantity flat over the final iterations, confirming the solution is iteratively converged.*
 - **Mesh independence:** 🟡 to do — compare outlet T / T_max across 2-3 mesh densities (planned, mirroring the reference Table 5).
 
 **Validation — are we solving the right equations?** (vs the reference)
