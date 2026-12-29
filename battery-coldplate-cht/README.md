@@ -199,6 +199,10 @@ Run to **steady state** by marching the transient until the T_max monitor flatte
 
 *Steady-state temperature on the battery (water, 1e-4 kg/s). Flow runs left to right: the inlet (upstream) end stays coolest where fresh water enters, and the peak sits at the downstream end — matching the first-principles prediction that the hotspot forms where the coolant has already warmed. Scale maxes at T_max = 326 K (53 degC).*
 
+![Cross-section near the inlet](results/temperature-crosssection-inlet.png)
+
+*Cross-section (YZ plane, 10 mm from the inlet). The five square channels carry cold fresh water (blue/green cores, ~300 K) surrounded by the warm solid (~320 K). The steep gradient from each cold core out to the solid is the coupled-wall heat extraction — the mechanism by which the coolant pulls heat from the cell. Near the outlet the same slice is almost uniformly hot, because the water has warmed to ~323 K by then; that contrast along the flow is why the hotspot sits downstream.*
+
 **Transient vs steady:** at the earlier 800 s snapshot T_max was only 320.6 K (47.5 degC) — about 91% of the way to steady, with ~3.7 W still being stored. The warm-up time constant (~400 s observed; lumped estimate ~330 s) predicted settling around 1000-1500 s; the monitor confirmed it flat by ~2100 s. Reporting the steady value, not the mid-transient snapshot, gives the honest worst-case peak.
 
 **Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
