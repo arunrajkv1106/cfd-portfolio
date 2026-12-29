@@ -114,7 +114,27 @@ Governing balance in every solid cell: ρ·cp·∂T/∂t = ∇·(k∇T) + q_gen.
 
 - **Outlet temperature bracketed:** inlet 300 K < outlet 318.4 K < T_max 320.6 K. The coolant leaves warmer than it entered but below the solid's peak — it cannot exceed what it is cooling. ✅
 - **Temperature gradient direction:** coolest near the inlet (fresh water), hottest downstream (warmed water) — the expected conjugate-heat-transfer behaviour, visible in the contour. ✅
-- **Approximate energy balance:** heat generated Q_gen = 1.8e5 W/m3 * 7.43e-5 m3 ~ 13.4 W. Heat carried by coolant = m_dot*cp*dT = 1e-4*4184*18.4 ~ 7.7 W; wall convection ~2 W. The remainder (~4 W) is still being stored at 800 s — i.e. the cell is near, but not fully at, steady state, consistent with the still-rising T_max curve. ✅ (order-of-magnitude closure)
+- **Approximate energy balance** — at true steady state, generation = removal. Worked term by term:
+
+**Heat generated** (volumetric source × cell volume):
+
+$$\dot{Q}_{gen} = q''' \cdot V_{batt} = (1.8\times10^{5})(7.43\times10^{-5}) = 13.4\ \mathrm{W}$$
+
+where $V_{batt} = 0.118\times0.063\times0.010 = 7.43\times10^{-5}\ \mathrm{m^3}$.
+
+**Heat carried off by the coolant** (mass flow absorbing energy as its temperature rises):
+
+$$\dot{Q}_{cool} = \dot{m}\,c_p\,\Delta T_{cool} = (1\times10^{-4})(4184)(18.4) = 7.7\ \mathrm{W}$$
+
+with $\Delta T_{cool} = T_{out}-T_{in} = 318.4-300 = 18.4\ \mathrm{K}$.
+
+**Heat leaking through outer walls** (natural convection, $h\approx5$): $\dot{Q}_{wall}\approx 2\ \mathrm{W}$.
+
+**Balance:**
+
+$$\dot{Q}_{gen} = \dot{Q}_{cool} + \dot{Q}_{wall} + \dot{Q}_{stored} \;\Rightarrow\; \dot{Q}_{stored} = 13.4 - 7.7 - 2 \approx 3.7\ \mathrm{W}$$
+
+About 3.7 W is still raising the solid's temperature at $t=800\ \mathrm{s}$ — the cell is near, but not fully at, steady state, consistent with the still-rising $T_{max}$ curve. The terms close to the right order of magnitude, so no energy leaks out of the model. ✅
 
 ## 8. Verification & Validation
 
