@@ -128,7 +128,11 @@ $$\dot{Q}_{cool} = \dot{m}\,c_p\,\Delta T_{cool} = (1\times10^{-4})(4184)(18.4) 
 
 with $\Delta T_{cool} = T_{out}-T_{in} = 318.4-300 = 18.4\ \mathrm{K}$.
 
-**Heat leaking through outer walls** (natural convection, $h\approx5$): $\dot{Q}_{wall}\approx 2\ \mathrm{W}$.
+**Heat leaking through outer walls** (natural convection, $\dot{Q}_{wall}=h\,A\,\Delta T$):
+
+$$\dot{Q}_{wall} = (5)(0.023)(17) \approx 2.0\ \mathrm{W}$$
+
+with $h\approx5\ \mathrm{W/m^2K}$ (still air), $\Delta T=\bar{T}_{solid}-T_{amb}=317-300=17\ \mathrm{K}$ (mean solid midway between $T_{min}=313.9$ and $T_{max}=320.6$), and $A\approx0.023\ \mathrm{m^2}$ = two large faces $2(0.118\times0.063)=0.0149$ plus edge strips $\approx0.008$.
 
 **Balance:**
 
