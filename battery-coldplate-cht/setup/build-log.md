@@ -49,3 +49,10 @@ Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applie
 - **Initialization:** standard, 300 K everywhere (initial condition vs ongoing boundary condition). Velocity solved only in fluid.
 - **Methods:** SIMPLE, second-order upwind, first-order implicit transient.
 - **Monitors (4):** T_max (safety), ΔT=T_max−T_min (uniformity), outlet T (heat absorbed), ΔP (pump power). Pass/fail: T_max < ~308 K AND ΔT < ~5 K, at every instant.
+
+## Results — Case 1 (water, 1e-4 kg/s)
+
+- T_max = 320.6 K (47.5 degC), T_min = 313.9 K (40.8 degC) → dT = 6.7 K.
+- Outlet T = 318.4 K → 18.4 K rise above the 300 K inlet.
+- dP: inlet = outlet = 5.43e8 Pa (floating offset from the outflow BC); real dP ~0.1 Pa (Hagen-Poiseuille, Re~4) — negligible, below display precision. Temperatures unaffected (incompressible). Fix: switch outlet to pressure-outlet (0 Pa gauge) for a clean dP; apply to all 4 cases.
+- Physics check: temperature gradient along the flow (cool inlet → hot downstream) = expected CHT behaviour. Peak ~47.5 degC > 35 degC target, matching the reference trend.
