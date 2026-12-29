@@ -65,10 +65,6 @@ The 1 mm element size is what creates proper cells across the thin 1 mm plate wa
 | ![Full mesh](mesh/mesh-full.png) | ![Inflation](mesh/mesh-inflation.png) |
 | *Full hexahedral mesh (187k cells)* | *Channel cross-section: inflation layers resolving the near-wall boundary layer* |
 
-![Mesh quality](mesh/mesh-quality.png)
-
-*Mesh quality: orthogonal quality min 0.707, average 0.94.*
-
 ## 5. Material & source properties
 
 **Battery:** ρ = 2500 kg/m³, cp = 1000 J/kg·K, k = 3 W/m·K. Discharge heat applied as a volumetric source.
