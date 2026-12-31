@@ -2,7 +2,17 @@
 
 Liquid-cooled thermal management of a prismatic lithium-ion cell in ANSYS Fluent — from geometry and meshing through a transient CHT solve to a parametric study of coolant type and flow rate, benchmarked against published trends.
 
-**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved to **steady state** (T_max = 53 degC) with a clean, analytically validated pressure drop; Cases 2-4 (coolant & flow-rate sweep) mesh-independence confirmed (baseline 1 mm validated); Cases 2-4 pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
+**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved to steady state and fully validated; mesh independence confirmed (1 mm baseline). Cases 2-4 (coolant & flow-rate sweep) pending.
+
+## Summary
+
+A conjugate heat transfer (CHT) simulation of a liquid-cooled cold plate for a prismatic Li-ion cell, built end to end in ANSYS Fluent — geometry, hex meshing, coupled solid-fluid solve, and a parametric sweep of coolant type and flow rate. Simplified straight-channel reproduction of a published mini-channel study (Riyandwita et al., 2022).
+
+- **Headline result (Case 1, water, 1e-4 kg/s):** at steady state the cell reaches **53 degC** — above the 35 degC target; **100% of the cell volume exceeds the limit**, reproducing the reference finding that even the higher flow does not adequately cool the cell.
+- **Validated four ways:** iterative convergence, mesh independence (T_max within 0.12 K on a finer mesh), an analytical Hagen-Poiseuille pressure drop matching CFD to ~2%, and a closed steady-state energy balance.
+- **Skills shown:** CHT with coupled walls, boundary-condition reasoning (why pressure-outlet over outflow), first-principles prediction of the hotspot location and peak temperature before trusting the solver, and honest validation scoping (reference used for trends, not exact-match — geometry simplified).
+
+---
 
 ---
 
@@ -120,6 +130,9 @@ Each case is run to **steady state** — the transient is marched until the T_ma
 - **Temperature gradient direction:** coolest near the inlet (fresh water), hottest downstream (warmed water) — the expected conjugate-heat-transfer behaviour, visible in the contour. ✅
 - **Steady-state energy balance** — at true steady state, generation = removal and the storage term vanishes. Worked term by term:
 
+<details>
+<summary>Worked energy balance (click to expand)</summary>
+
 **Heat generated** (volumetric source × cell volume):
 
 $$\dot{Q}_{gen} = q''' \cdot V_{batt} = (1.8\times10^{5})(7.43\times10^{-5}) = 13.4\ \mathrm{W}$$
@@ -147,6 +160,8 @@ The mean solid temperature sits midway between $T_\mathrm{min}=317.71\ \mathrm{K
 $$\dot{Q}_{gen} \approx \dot{Q}_{cool} + \dot{Q}_{wall} \;\Rightarrow\; 13.4 \approx 9.9 + 2.5 = 12.4\ \mathrm{W}$$
 
 The removal terms close on the 13.4 W source to within ~1 W (≈7%), the residual being hand-estimate error in the wall $h$ and area. Crucially the storage term has gone to zero — at the earlier 800 s snapshot ~3.7 W was still being absorbed by the solid; at steady state that term vanishes, which is exactly what "steady" means and what the flat T_max curve confirms. ✅
+
+</details>
 
 ## 8. Verification & Validation
 
