@@ -237,7 +237,12 @@ Run to **steady state** by marching the transient until the T_max monitor flatte
 
 *T_max monitor vs flow time. The cell warms from 300 K and the curve flattens to the steady value (~326 K) by ~2100 s — the visual proof that steady state is reached (storage term -> 0). The exponential approach matches the estimated warm-up time constant. T_min follows the same shape, flattening at 317.7 K.*
 
-**Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
+**Pressure-drop validation (analytical ΔP by hand).** The pressure drop is the one quantity that can be checked fully from first principles, so it is the strongest validation here. 
+
+<details>
+<summary>Worked analytical pressure drop (click to expand)</summary>
+
+Per channel the flow is $\dot{m}_{ch} = \dot{m}/5 = 2\times10^{-5}$ kg/s through a 5 mm square duct, L = 118 mm:
 
 $$u = \frac{\dot{m}_{ch}}{\rho A_{ch}} = \frac{2\times10^{-5}}{(998.2)(2.5\times10^{-5})} = 8.0\times10^{-4}\ \text{m/s}, \qquad Re = \frac{\rho u D_h}{\mu} = \frac{(998.2)(8.0\times10^{-4})(5\times10^{-3})}{1.0\times10^{-3}} \approx 4$$
 
@@ -251,7 +256,11 @@ $$\Delta P = f\,\frac{L}{D_h}\,\frac{\rho u^2}{2} = \frac{56.9}{4}\cdot\frac{0.1
 | CFD (pressure-outlet run) | 0.105 Pa |
 | **Agreement** | **within ~2 %** |
 
-The two agree to ~2 %, an independent confirmation that the solver resolves the channel flow correctly. (The simpler circular form $\Delta P = 32\mu L u / D_h^2$ gives 0.121 Pa; the square-duct factor 56.9 is the correct one and lands closer.) Pumping cost is negligible at this Re ~ 4 crawl. Temperatures are essentially unchanged from the earlier `outflow` run, confirming the outlet-BC switch only fixes the pressure reference, not the thermal field.
+The two agree to ~2 %, an independent confirmation that the solver resolves the channel flow correctly. (The simpler circular form $\Delta P = 32\mu L u / D_h^2$ gives 0.121 Pa; the square-duct factor 56.9 is the correct one and lands closer.)
+
+</details>
+
+ Pumping cost is negligible at this Re ~ 4 crawl. Temperatures are essentially unchanged from the earlier `outflow` run, confirming the outlet-BC switch only fixes the pressure reference, not the thermal field.
 
 _To add: temperature contours (cell + plate), the T_max-vs-time curve, and the Cases 2-4 comparison (water vs glycol, flow rate)._
 
