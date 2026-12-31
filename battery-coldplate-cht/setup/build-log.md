@@ -71,3 +71,10 @@ Named `inlet` and `outlet` (5 channel end-faces each). Cooled outer walls applie
 - Steady results: T_max = 326.21 K (53.1 degC), T_min = 317.71 K, outlet T (mass-weighted) = 323.65 K (+23.65 K), dP = 0.105 Pa (unchanged — pressure is set by flow, not thermal state).
 - vs 800 s snapshot (320.6 K): +5.6 K; the snapshot was ~91% to steady with ~3.7 W still stored.
 - Observed warm-up time constant ~400 s (lumped hand estimate ~330 s predicted the ballpark).
+
+## Mesh independence study (2026-12-31)
+- Re-ran Case 1 (steady) on a finer mesh to validate the baseline.
+- Finer mesh: element size 1.0 -> 0.7 mm (grid refinement ratio r = 1.43, above the 1.3 minimum), MultiZone Hexa + inflation unchanged (only element size changed). 523,900 cells (Hex8), min orthogonal quality 0.707, max skewness 0.50 — quality held despite the 0.7 mm not dividing the 1 mm wall evenly.
+- Result vs baseline (1 mm, 187,384 cells): T_max 326.09 vs 326.21 K (-0.12 K), T_min 317.39 vs 317.71 K, outlet T 323.56 vs 323.65 K, dP 0.1073 vs 0.1051 Pa (+2.1%, toward the analytical 0.107 Pa).
+- Verdict: mesh independent (T_max change 0.12 K << 1-2 K bar). Baseline 1 mm mesh validated. Cases 2-4 run on the baseline mesh.
+- Cell count 523,900 was accepted by Fluent (near the Student ~512k cap but loaded/solved fine).

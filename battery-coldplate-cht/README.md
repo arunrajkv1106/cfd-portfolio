@@ -2,7 +2,7 @@
 
 Liquid-cooled thermal management of a prismatic lithium-ion cell in ANSYS Fluent — from geometry and meshing through a transient CHT solve to a parametric study of coolant type and flow rate, benchmarked against published trends.
 
-**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved to **steady state** (T_max = 53 degC) with a clean, analytically validated pressure drop; Cases 2-4 (coolant & flow-rate sweep) and the mesh-independence study pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
+**Status:** 🟡 Case 1 (water, 1e-4 kg/s) solved to **steady state** (T_max = 53 degC) with a clean, analytically validated pressure drop; Cases 2-4 (coolant & flow-rate sweep) mesh-independence confirmed (baseline 1 mm validated); Cases 2-4 pending. A simplified straight-channel reproduction of a published mini-channel cold-plate study, built so the full workflow (geometry → mesh → coupled solve → validation) can be completed and defended end to end. First result: the cell reaches ~47.5 degC — above the 35 degC target, reproducing the reference finding that the higher flow alone does not fully cool the cell.
 
 ---
 
@@ -156,7 +156,16 @@ The removal terms close on the 13.4 W source to within ~1 W (≈7%), the residua
 ![Scaled residuals](results/residuals.png)
 
 *Scaled residuals. Continuity falls to ~1e-12, the momentum components to ~1e-16, and energy is well converged — each quantity flat over the final iterations, confirming the solution is iteratively converged.*
-- **Mesh independence:** 🟡 to do — compare outlet T / T_max across 2-3 mesh densities (planned, mirroring the reference Table 5).
+- **Mesh independence:** ✅ confirmed. Case 1 (steady) was re-run on a finer mesh (element size 0.7 mm, refinement ratio r = 1.43, ~2.8x the cells) and compared to the baseline:
+
+| Quantity | Baseline (1.0 mm, 187,384 cells) | Fine (0.7 mm, 523,900 cells) | Change |
+|---|---|---|---|
+| T_max | 326.21 K | 326.09 K | -0.12 K (0.5% of the 26 K rise) |
+| T_min | 317.71 K | 317.39 K | -0.32 K |
+| Outlet T (mass-weighted) | 323.65 K | 323.56 K | -0.10 K |
+| dP (inlet, area-weighted) | 0.1051 Pa | 0.1073 Pa | +0.0022 Pa (+2.1%) |
+
+T_max — the design-limiting quantity — changes by only 0.12 K, far below the ~1-2 K (≈1-2%) bar, so the solution is mesh-independent and the baseline 1 mm mesh is validated for the full case sweep. The quantity that moves most (dP, +2.1%) moves *toward* the independent analytical Hagen-Poiseuille value (0.107 Pa), confirming the result is in the asymptotic convergence range (refinement improves agreement rather than wandering). Temperatures are judged by absolute change, not percent-of-Kelvin (the Kelvin offset would make a trivial change look large); dP is judged by percent-of-value since its datum is 0 Pa. Cases 2-4 are run on the cheaper validated 1 mm mesh.
 
 **Validation — are we solving the right equations?** (vs the reference)
 
